@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useLocale } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Banner, Field, inputClass } from '@/components/forms/field';
+import { Banner, Field, inputClass, SelectField } from '@/components/forms/field';
 import { changeEmailSchema, changePasswordSchema, profileSchema } from '@/lib/validations/auth';
 import { changeEmailAction, changePasswordAction, updateProfileAction } from '@/actions/auth.actions';
 
@@ -34,7 +34,7 @@ export function ProfileForm({ defaults }: { defaults: { firstName: string; lastN
         <Field label={t('auth.lastName')} htmlFor="p-last" error={m(errors.lastName?.message)}><input id="p-last" className={inputClass} {...register('lastName')} /></Field>
       </div>
       <Field label={t('auth.phone')} htmlFor="p-phone" error={m(errors.phone?.message)}><input id="p-phone" type="tel" className={inputClass} {...register('phone')} /></Field>
-      <Field label={t('profile.language')} htmlFor="p-locale"><select id="p-locale" className={inputClass} {...register('locale')}><option value="th">ไทย</option><option value="en">English</option></select></Field>
+      <Field label={t('profile.language')} htmlFor="p-locale"><SelectField id="p-locale" {...register('locale')}><option value="th">ไทย</option><option value="en">English</option></SelectField></Field>
       <Button type="submit" disabled={pending}>{t('profile.save')}</Button>
     </form>
   );

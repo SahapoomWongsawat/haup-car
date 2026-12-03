@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { registerSchema, loginSchema } from '@/lib/validations/auth';
 import { bookingRequestSchema } from '@/lib/validations/booking';
+import { carSchema, categorySchema } from '@/lib/validations/car';
 
 const base = { firstName: 'สมชาย', lastName: 'ใจดี', email: 'Somchai@Example.com ', phone: '081-234-5678', password: 'abcd1234', confirmPassword: 'abcd1234' };
 
@@ -51,5 +52,40 @@ describe('bookingRequestSchema', () => {
     expect(bookingRequestSchema.safeParse({ ...ok, carId: 'x' }).success).toBe(false);
     expect(bookingRequestSchema.safeParse({ ...ok, pickupTime: '25:00' }).success).toBe(false);
     expect(bookingRequestSchema.safeParse({ ...ok, pickupDate: '2026-13-45' }).success).toBe(false);
+  });
+});
+
+describe('carSchema', () => {
+  const validCar = {
+    brand: 'Toyota', model: 'Camry', name: 'Toyota Camry', year: '2024', licensePlate: 'กข-1234',
+    categoryId: '3f2c9a52-7a52-4c3a-9d1c-0a8d6d2f1b11', transmission: 'auto', fuelType: 'hybrid',
+    seats: '5', color: '', dailyPrice: '2800', bufferMinutes: '', descriptionTh: '', descriptionEn: 'Comfortable sedan',
+    featuresTh: 'กล้องถอยหลัง\nเบาะหนัง', featuresEn: 'Reverse camera\nLeather seats', conditionsTh: '', conditionsEn: '', status: 'active',
+  };
+
+  it('normalizes numeric, optional, and multiline fields', () => {
+    const result = carSchema.parse(validCar);
+    expect(result.year).toBe(2024);
+    expect(result.dailyPrice).toBe(2800);
+    expect(result.bufferMinutes).toBeNull();
+    expect(result.color).toBeNull();
+    expect(result.descriptionTh).toBeNull();
+    expect(result.featuresEn).toEqual(['Reverse camera', 'Leather seats']);
+  });
+
+  it('rejects invalid car values and blank required numbers', () => {
+    expect(carSchema.safeParse({ ...validCar, year: '' }).success).toBe(false);
+    expect(carSchema.safeParse({ ...validCar, seats: '0' }).success).toBe(false);
+    expect(carSchema.safeParse({ ...validCar, dailyPrice: '-1' }).success).toBe(false);
+    expect(carSchema.safeParse({ ...validCar, licensePlate: '' }).success).toBe(false);
+  });
+});
+
+describe('categorySchema', () => {
+  it('normalizes category slugs and validates bilingual labels', () => {
+    expect(categorySchema.parse({ slug: 'SUV', nameTh: 'เอสยูวี', nameEn: 'SUV', sortOrder: '2' })).toEqual({
+      slug: 'suv', nameTh: 'เอสยูวี', nameEn: 'SUV', sortOrder: 2,
+    });
+    expect(categorySchema.safeParse({ slug: 'SUV / Cars', nameTh: 'รถ', nameEn: '', sortOrder: 'x' }).success).toBe(false);
   });
 });

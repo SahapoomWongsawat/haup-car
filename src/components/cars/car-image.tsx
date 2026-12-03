@@ -2,5 +2,5 @@
 export const PLACEHOLDER_SRC = '/images/placeholders/car.svg';
 
 export function CarImage({ src, alt, className = '' }: { src?: string; alt: string; className?: string }) {
-  return <img src={src ?? PLACEHOLDER_SRC} alt={alt} loading="lazy" decoding="async" className={`object-cover ${className}`} />;
+  return <img src={src ?? PLACEHOLDER_SRC} alt={alt} loading="lazy" decoding="async" className={`block size-full object-cover ${className}`} />;
 }

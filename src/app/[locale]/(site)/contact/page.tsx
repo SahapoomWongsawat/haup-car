@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { PageHeading } from '@/components/layout/page-heading';
 import { asLocale } from '@/lib/car-format';
 import { getContactInfo } from '@/services/content.service';
 import { ContactForm } from '@/components/forms/contact-form';
@@ -26,8 +27,7 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   ].filter((r) => r.value);
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="text-3xl font-bold text-brand-primary">{t('title')}</h1>
-      <p className="mt-3 text-ink/70">{t('intro')}</p>
+      <PageHeading title={t('title')} subtitle={t('intro')} />
       {rows.length === 0 ? <p className="mt-8 rounded-card bg-surface p-6 text-ink/70 shadow-soft">{t('empty')}</p> : (
         <ul className="mt-8 space-y-3">
           {rows.map(({ Icon, label, value, href }) => (

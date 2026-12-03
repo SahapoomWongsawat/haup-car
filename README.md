@@ -9,7 +9,8 @@ Next.js 16 (App Router) · TypeScript strict · Tailwind 4 · next-intl (TH/EN) 
 | 2 Database & security | Done — 4 migrations, tested on real PostgreSQL 16 |
 | 3 Auth + RBAC (register/login/reset, profile, admin guard, staff & permission management) | Done — DB/unit/build tested; **live Supabase Auth flows not yet exercised** (see below) |
 | 4 Customer frontend (home, popular/featured cars, car list/search, car detail + availability calendar + price quote, real contact settings, About/FAQ/Contact/Terms/Privacy, sitemap/robots) | Done — unit/build tested + smoke-tested against a fake REST backend; live Supabase smoke remains pending |
-| 5+ Car management, booking UI, admin, payments UI, email, e2e, deploy | Not started |
+| 5 Car management | Implemented — localized Admin list/create/edit/archive, category management, Storage photo upload/order/primary/delete, RLS and audit migration applied; authenticated staff workflow still needs a browser check |
+| 6+ Booking UI, customer bookings, admin booking/payment UI, email, e2e, deploy | Not started |
 
 ## Quick start
 ```bash
@@ -26,7 +27,7 @@ Production: run migrations only (`supabase db push`); never `seed.sql`.
 | Command | What it proves |
 |---|---|
 | `npm run typecheck` / `npm run lint` | strict TS, ESLint (localStorage/sessionStorage banned) |
-| `npm test` | 61 unit tests (i18n parity, DB↔TS permission/error/enum sync, validation, TZ, open-redirect) |
+| `npm test` | 64 unit tests (i18n parity, DB↔TS permission/error/enum sync, validation, TZ, open-redirect) |
 | `npm run test:db` | applies migrations to a scratch Postgres and runs `supabase/tests/*` incl. 12-session concurrent booking race (needs local PostgreSQL; edit `PSQL` in `run_tests.sh` for your setup) |
 | `npm run build` | production build |
 

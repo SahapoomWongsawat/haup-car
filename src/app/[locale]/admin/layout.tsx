@@ -16,6 +16,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
   const t = await getTranslations('admin');
   const nav = [
     { href: '/admin/dashboard', label: t('dashboard'), show: true },
+    { href: '/admin/cars', label: t('cars'), show: access.permissions.includes('car.view') },
     { href: '/admin/staff', label: t('staff'), show: access.permissions.includes('staff.manage') },
   ].filter((n) => n.show);
   return (
@@ -23,12 +24,14 @@ export default async function AdminLayout({ children, params }: { children: Reac
       <Header locale={locale} />
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row">
         <aside className="md:w-56 md:shrink-0">
-          <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wide text-ink/50">{t('title')}</p>
-          <nav className="flex gap-1 md:flex-col">
+          <div className="rounded-card border border-brand-primary/10 bg-surface p-2 shadow-soft md:sticky md:top-24">
+            <p className="px-3 pb-2 pt-2 text-xs font-semibold text-ink/50">{t('title')}</p>
+            <nav className="flex gap-1 overflow-x-auto md:flex-col">
             {nav.map((n) => (
-              <Link key={n.href} href={n.href} className="rounded-xl px-3 py-2 text-sm font-medium text-brand-primary hover:bg-brand-light">{n.label}</Link>
+              <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium text-brand-primary transition-colors hover:bg-brand-light">{n.label}</Link>
             ))}
-          </nav>
+            </nav>
+          </div>
         </aside>
         <div className="min-w-0 flex-1">{children}</div>
       </div>

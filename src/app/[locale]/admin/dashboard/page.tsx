@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getAccess } from '@/lib/auth/access';
+import { PageHeading } from '@/components/layout/page-heading';
 
 export default async function AdminDashboard({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -10,7 +11,7 @@ export default async function AdminDashboard({ params }: { params: Promise<{ loc
   const tp = await getTranslations('permissions');
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-brand-primary">{t('welcome', { name: a.firstName || a.user?.email || '' })}</h1>
+      <PageHeading title={t('welcome', { name: a.firstName || a.user?.email || '' })} />
       <section className="rounded-card bg-surface p-6 shadow-soft">
         <p className="text-sm text-ink/60">{t('yourRole')}</p>
         <p className="mt-1 inline-block rounded-lg bg-brand-light px-3 py-1 font-semibold text-brand-primary">{a.role ? tr(a.role) : '-'}</p>

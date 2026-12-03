@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Banner, inputClass } from '@/components/forms/field';
+import { Banner, inputClass, SelectField } from '@/components/forms/field';
 import { Link } from '@/i18n/navigation';
 import { asLocale } from '@/lib/car-format';
 import type { SearchState } from '@/lib/search-params';
@@ -23,9 +23,9 @@ export async function QuotePanel({ locale, carId, state, quote, loadFailed, sign
       <div><h2 className="font-semibold text-brand-primary">{t('title')}</h2><p className="text-xs text-ink/60">{t('help')}</p></div>
       <form method="get" action={`/${locale}/cars/${carId}`} className="grid grid-cols-2 gap-3">
         <div><label htmlFor="q-pd" className={label}>{ts('pickupDate')}</label><input id="q-pd" name="pickupDate" type="date" min={today} defaultValue={state.pickupDate} required className={inputClass} /></div>
-        <div><label htmlFor="q-pt" className={label}>{ts('pickupTime')}</label><select id="q-pt" name="pickupTime" defaultValue={state.pickupTime} className={inputClass}>{TIME_OPTIONS.map((x) => <option key={x}>{x}</option>)}</select></div>
+        <div><label htmlFor="q-pt" className={label}>{ts('pickupTime')}</label><SelectField id="q-pt" name="pickupTime" defaultValue={state.pickupTime}>{TIME_OPTIONS.map((x) => <option key={x}>{x}</option>)}</SelectField></div>
         <div><label htmlFor="q-rd" className={label}>{ts('returnDate')}</label><input id="q-rd" name="returnDate" type="date" min={today} defaultValue={state.returnDate} required className={inputClass} /></div>
-        <div><label htmlFor="q-rt" className={label}>{ts('returnTime')}</label><select id="q-rt" name="returnTime" defaultValue={state.returnTime} className={inputClass}>{TIME_OPTIONS.map((x) => <option key={x}>{x}</option>)}</select></div>
+        <div><label htmlFor="q-rt" className={label}>{ts('returnTime')}</label><SelectField id="q-rt" name="returnTime" defaultValue={state.returnTime}>{TIME_OPTIONS.map((x) => <option key={x}>{x}</option>)}</SelectField></div>
         <Button type="submit" variant="secondary" className="col-span-2">{t('check')}</Button>
       </form>
 

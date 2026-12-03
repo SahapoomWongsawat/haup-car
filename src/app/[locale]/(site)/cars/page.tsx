@@ -4,6 +4,7 @@ import { CarCard } from '@/components/cars/car-card';
 import { SearchForm } from '@/components/cars/search-form';
 import { Banner } from '@/components/forms/field';
 import { LoadError } from '@/components/layout/notice';
+import { PageHeading } from '@/components/layout/page-heading';
 import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { asLocale, categoryName } from '@/lib/car-format';
@@ -44,8 +45,7 @@ export default async function CarsPage({ params, searchParams }: { params: Promi
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <h1 className="text-3xl font-bold text-brand-primary">{t('title')}</h1>
-      <p className="mb-6 text-ink/70">{t('subtitle')}</p>
+      <PageHeading title={t('title')} subtitle={t('subtitle')} />
       <SearchForm locale={locale} state={state} categories={cats.value} />
       <div className="mt-8">
         {state.error ? (
