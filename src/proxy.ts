@@ -7,7 +7,10 @@ import { SESSION_ONLY_COOKIE, applySessionPolicy } from './lib/supabase/cookies'
 const intl = createIntlMiddleware(routing);
 
 /** Paths (without locale prefix) that require a signed-in user. Real authorization happens server-side + RLS. */
-const AUTH_REQUIRED = [/^\/admin(\/|$)/, /^\/profile(\/|$)/, /^\/bookings(\/|$)/, /^\/notifications(\/|$)/];
+const AUTH_REQUIRED = [
+  /^\/admin(\/|$)/, /^\/profile(\/|$)/, /^\/bookings(\/|$)/, /^\/notifications(\/|$)/,
+  /^\/booking-confirmation(\/|$)/, /^\/cars\/[^/]+\/book(\/|$)/, // booking requires sign-in; `next` keeps the chosen dates
+];
 
 export default async function proxy(request: NextRequest) {
   const response = intl(request);

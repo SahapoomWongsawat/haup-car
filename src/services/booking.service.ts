@@ -36,6 +36,21 @@ export async function createBooking(input: BookingRequest): Promise<ActionResult
   return booking?.id && booking.booking_number ? ok({ id: booking.id, booking_number: booking.booking_number }) : fail(null);
 }
 
+export type BookingReadiness = { emailVerified: boolean; hasPhone: boolean };
+
+/**
+ * Pre-flight for the review page only (friendlier than failing after submit).
+ * create_booking re-checks both rules in the database and remains the authority.
+ */
+export async function getBookingReadiness(): Promise<BookingReadiness> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { emailVerified: false, hasPhone: false };
+  const { data, error } = await supabase.from('profiles').select('phone').eq('id', auth.user.id).maybeSingle();
+  if (error) throw new Error(mapDbError(error));
+  return { emailVerified: !!auth.user.email_confirmed_at, hasPhone: !!data?.phone?.trim() };
+}
+
 // RLS only returns the caller's own booking; the secondary view exposes only safe car identity fields.
 export async function getBookingConfirmation(id: string): Promise<BookingConfirmation | null> {
   const supabase = await createClient();

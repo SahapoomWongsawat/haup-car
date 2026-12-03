@@ -10,7 +10,8 @@ Next.js 16 (App Router) · TypeScript strict · Tailwind 4 · next-intl (TH/EN) 
 | 3 Auth + RBAC (register/login/reset, profile, admin guard, staff & permission management) | Done — DB/unit/build tested; **live Supabase Auth flows not yet exercised** (see below) |
 | 4 Customer frontend (home, popular/featured cars, car list/search, car detail + availability calendar + price quote, real contact settings, About/FAQ/Contact/Terms/Privacy, sitemap/robots) | Done — unit/build tested + smoke-tested against a fake REST backend; live Supabase smoke remains pending |
 | 5 Car management | Implemented — localized Admin list/create/edit/archive, category management, Storage photo upload/order/primary/delete, RLS and audit migration applied; authenticated staff workflow still needs a browser check |
-| 6+ Booking UI, customer bookings, admin booking/payment UI, email, e2e, deploy | Not started |
+| 6 Booking system (booking review + create, conflict prevention, confirmation) | Done — DB rules tested on real PostgreSQL 16 incl. 12-session race; UI unit/build/smoke tested; **signed-in browser flow not yet exercised against a live Supabase project** (see Phase 6 notes) |
+| 7+ Customer dashboard (My Bookings), admin booking/payment UI, email, e2e, deploy | Not started |
 
 ## Quick start
 ```bash
@@ -81,3 +82,21 @@ buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup ·
 - Terms/Privacy text is a **generic draft** — have it reviewed for your business and PDPA before go-live.
 - Customer reviews and promotions are served from public Supabase tables. Popular cars are ranked by approved/completed booking counts through a privacy-safe public RPC.
 - Smoke tests: `tests/support/fake-postgrest.mjs` (tiny PostgREST stand-in) + `tests/support/smoke-customer-pages.py` run against `next start` (see header of each file). They are local aids, not a replacement for Playwright (Phase 11).
+
+## Phase 6 notes
+
+- **Flow**: car detail (pick dates → live price/availability) → `Review booking` (`/cars/[id]/book`) → `createBookingAction` → `create_booking` RPC → `/booking-confirmation/[id]`.
+- Signed-out visitors are redirected to login by both `src/proxy.ts` and the page itself; the chosen car **and dates** travel in `next` and are restored after sign-in.
+- The review page pre-checks email verification and phone number (friendlier than failing after submit). `create_booking` re-checks both; the database stays the authority for price, booking number, and conflicts.
+- Failed attempts return to the car page with `?bookingError=CODE` (only known codes are accepted and shown via `errors.*`). Double submits are blocked in the UI (pending button) and bursts are limited to 10 attempts / 10 min per customer (in-memory, best-effort like the auth limits).
+- The confirmation page reads through RLS, so another customer's booking id returns 404. It is `noindex`, disallowed in `robots.txt`, and never in the sitemap.
+- New DB tests: `supabase/tests/06_booking_flow.sql` (incomplete profile, status history, admin/customer notifications + one email log per notification, confirmation-page privacy, customers cannot approve/pay their own booking).
+- New smoke checks: `smoke-customer-pages.py` (signed-out redirects with dates preserved, error banner, robots/sitemap) and `smoke-booking-flow.py` — a signed-in run that submits the real Server Action form against `next start` with a fake GoTrue + `create_booking` stand-in (review → confirmation, conflict, privacy, incomplete profile, forced/hostile POSTs). Start `fake-postgrest.mjs` and `next start` as described in each file header.
+
+## Limitations added in Phase 6
+
+- The signed-in flow has only been run against the fake backend above, not a real Supabase project or a real browser (register → verify email → book → confirmation). The real RPC rules are covered separately by the DB tests. Do one manual end-to-end pass on a hosted dev project before Phase 7.
+- Customers can't yet list or cancel their bookings, or see the confirmation again later except by its URL — that is Phase 7 (My Bookings).
+- Notification emails are queued in `notification_logs` but not delivered until Phase 10.
+- The review page shows an estimate; the final price is computed by the database at submit time and shown on the confirmation page.
+- `prettier --check` does not pass repo-wide at the moment (pre-existing); run `npm run format` in a dedicated commit rather than mixed with feature work.

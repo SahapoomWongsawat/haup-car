@@ -9,6 +9,7 @@ import { QuotePanel } from '@/components/cars/quote-panel';
 import { LoadError } from '@/components/layout/notice';
 import { Link } from '@/i18n/navigation';
 import { getAccess } from '@/lib/auth/access';
+import { parseBookingError } from '@/lib/booking-error';
 import { monthRange, parseMonthParam } from '@/lib/calendar';
 import { asLocale, carConditions, carDescription, carFeatures, categoryName } from '@/lib/car-format';
 import { parseSearch, searchQuery } from '@/lib/search-params';
@@ -88,7 +89,7 @@ export default async function CarDetailPage({ params, searchParams }: P) {
             {blocks.failed ? <LoadError locale={locale} /> : <AvailabilityCalendar locale={locale} ym={ym} blocks={blocks.value} basePath={`/cars/${id}`} query={query} />}
           </div>
         </div>
-        <QuotePanel locale={locale} carId={id} state={state} quote={quote.value} loadFailed={quote.failed} signedIn={!!access.user} currentUrl={currentUrl} />
+        <QuotePanel locale={locale} carId={id} state={state} quote={quote.value} loadFailed={quote.failed} signedIn={!!access.user} currentUrl={currentUrl} bookingError={parseBookingError(sp.bookingError)} />
       </div>
     </main>
   );

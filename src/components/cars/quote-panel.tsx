@@ -4,17 +4,21 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Banner, inputClass, SelectField } from '@/components/forms/field';
 import { Link } from '@/i18n/navigation';
 import { asLocale } from '@/lib/car-format';
-import type { SearchState } from '@/lib/search-params';
+import type { AppErrorCode } from '@/lib/errors';
+import { searchQuery, type SearchState } from '@/lib/search-params';
 import { TIME_OPTIONS, bangkokDateString, formatTHB } from '@/lib/utils/datetime';
 import { nowMs } from '@/lib/utils/now';
 import type { Quote } from '@/services/car.service';
 
-export async function QuotePanel({ locale, carId, state, quote, loadFailed, signedIn, currentUrl }: {
+export async function QuotePanel({ locale, carId, state, quote, loadFailed, signedIn, currentUrl, bookingError }: {
   locale: string; carId: string; state: SearchState; quote: Quote | null; loadFailed: boolean; signedIn: boolean; currentUrl: string;
+  /** Set when the last booking attempt was rejected (comes back as `?bookingError=CODE`). */
+  bookingError?: AppErrorCode;
 }) {
   const t = await getTranslations({ locale, namespace: 'quote' });
   const ts = await getTranslations({ locale, namespace: 'search' });
   const te = await getTranslations({ locale, namespace: 'errors' });
+  const tb = await getTranslations({ locale, namespace: 'booking' });
   const l = asLocale(locale);
   const today = bangkokDateString(nowMs());
   const label = 'mb-1 block text-xs font-medium text-ink/70';
@@ -29,6 +33,12 @@ export async function QuotePanel({ locale, carId, state, quote, loadFailed, sign
         <Button type="submit" variant="secondary" className="col-span-2">{t('check')}</Button>
       </form>
 
+      {bookingError ? (
+        <Banner kind="error">
+          {te(bookingError)}
+          {bookingError === 'PROFILE_INCOMPLETE' ? <> <Link href="/profile" className="font-semibold underline">{tb('goToProfile')}</Link></> : null}
+        </Banner>
+      ) : null}
       {state.error ? <Banner kind="error">{ts('invalidPeriod')}</Banner> : null}
       {loadFailed ? <Banner kind="error">{te('UNKNOWN')}</Banner> : null}
       {quote ? (
@@ -47,7 +57,7 @@ export async function QuotePanel({ locale, carId, state, quote, loadFailed, sign
           ) : null}
           {quote.available ? (
             signedIn ? (
-              <Banner kind="info">{t('signedIn')} · {t('bookingSoon')}</Banner>
+              <Link href={{ pathname: `/cars/${carId}/book`, query: searchQuery(state) }} className={`${buttonVariants()} w-full`}>{t('continueBooking')}</Link>
             ) : (
               <Link href={{ pathname: '/login', query: { next: currentUrl } }} className={`${buttonVariants()} w-full`}>{t('loginToBook')}</Link>
             )

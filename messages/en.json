@@ -522,7 +522,15 @@
     "bookingStatus": "Booking status",
     "paymentStatus": "Payment status",
     "backToCars": "Browse cars",
-    "carUnavailable": "This car is no longer available for the selected period. Please choose another time."
+    "carUnavailable": "This car is no longer available for the selected period. Please choose another time.",
+    "verifyEmailFirst": "Verify your email address before booking. Check your inbox for the confirmation link.",
+    "addPhoneFirst": "Add a phone number to your profile so our team can reach you about this booking.",
+    "goToProfile": "Go to profile",
+    "sending": "Sending...",
+    "nextTitle": "What happens next",
+    "nextReview": "Our team reviews your request. The selected period is held for you in the meantime.",
+    "nextNotify": "You will be notified when the booking status changes.",
+    "nextPayment": "Payment is handled by our team. We will contact you about the deposit shown above."
   },
   "pages": {
     "contact": {

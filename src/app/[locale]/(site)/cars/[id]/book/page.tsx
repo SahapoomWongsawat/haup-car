@@ -1,14 +1,16 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
+import { z } from 'zod';
 import { CalendarCheck, CarFront } from 'lucide-react';
+import { SubmitBookingButton } from '@/components/booking/submit-booking-button';
 import { Banner, Field, inputClass } from '@/components/forms/field';
-import { Button } from '@/components/ui/button';
-import { Link } from '@/i18n/navigation';
+import { Link, redirect } from '@/i18n/navigation';
 import { createBookingAction } from '@/actions/booking.actions';
 import { requireUser } from '@/lib/auth/session';
 import { parseSearch, searchQuery } from '@/lib/search-params';
 import { formatDateTime, formatTHB } from '@/lib/utils/datetime';
 import { nowMs } from '@/lib/utils/now';
+import { getBookingReadiness } from '@/services/booking.service';
 import { getCar, getQuote } from '@/services/car.service';
 
 export const dynamic = 'force-dynamic';
@@ -22,19 +24,24 @@ export default async function BookingReviewPage({ params, searchParams }: Props)
   const { locale, id } = await params;
   const rawSearch = await searchParams;
   setRequestLocale(locale);
-  await requireUser(locale, `/${locale}/cars/${id}/book`);
+  if (!z.uuid().safeParse(id).success) notFound();
   const state = parseSearch(rawSearch, nowMs());
-  if (!state.hasPeriod || !state.pickupAt || !state.returnAt) redirect({ href: `/cars/${id}`, locale });
+  // Keep the chosen period in `next` so the customer lands back here with the same dates after signing in.
+  const nextQuery = new URLSearchParams(searchQuery(state)).toString();
+  await requireUser(locale, `/${locale}/cars/${id}/book${nextQuery ? `?${nextQuery}` : ''}`);
+  if (!state.hasPeriod || !state.pickupAt || !state.returnAt) return redirect({ href: `/cars/${id}`, locale });
 
-  const [t, quoteText, errors, car, quote] = await Promise.all([
+  const [t, quoteText, errors, car, quote, readiness] = await Promise.all([
     getTranslations({ locale, namespace: 'booking' }),
     getTranslations({ locale, namespace: 'quote' }),
     getTranslations({ locale, namespace: 'errors' }),
     getCar(id),
     getQuote(id, state.pickupAt, state.returnAt),
+    getBookingReadiness(),
   ]);
   if (!car) notFound();
   const detailHref = { pathname: `/cars/${id}`, query: searchQuery(state) } as const;
+  const ready = readiness.emailVerified && readiness.hasPhone;
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
@@ -72,10 +79,16 @@ export default async function BookingReviewPage({ params, searchParams }: Props)
               <input type="hidden" name="pickupTime" value={state.pickupTime} />
               <input type="hidden" name="returnDate" value={state.returnDate} />
               <input type="hidden" name="returnTime" value={state.returnTime} />
+              {!readiness.emailVerified ? <Banner kind="error">{t('verifyEmailFirst')}</Banner> : null}
+              {!readiness.hasPhone ? (
+                <Banner kind="error">
+                  {t('addPhoneFirst')} <Link href="/profile" className="font-semibold underline">{t('goToProfile')}</Link>
+                </Banner>
+              ) : null}
               <Field label={t('noteLabel')} htmlFor="booking-note" hint={t('noteHint')}>
                 <textarea id="booking-note" name="note" rows={3} maxLength={1000} className={`${inputClass} h-auto min-h-24 resize-y py-2`} />
               </Field>
-              <Button type="submit" className="w-full"><CalendarCheck className="size-4" aria-hidden />{t('confirm')}</Button>
+              <SubmitBookingButton label={t('confirm')} pendingLabel={t('sending')} disabled={!ready} />
             </form>
           </aside>
         </div>
