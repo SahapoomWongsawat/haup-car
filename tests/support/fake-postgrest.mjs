@@ -5,7 +5,7 @@ const cats = [{ id: 'c1', slug: 'sedan', name_th: 'ซีดาน', name_en: 'S
 const car = (id, name, cat, price) => ({ id, brand: 'Toyota', model: name, name, year: 2024, category_id: cat, transmission: 'auto', fuel_type: 'hybrid', seats: 5, color: 'Black', daily_price: price,
   description_th: 'รถซีดานหรู นั่งสบาย', description_en: 'Comfortable sedan', features_th: ['ไฮบริด'], features_en: ['Hybrid'], conditions_th: 'ต้องมีใบขับขี่', conditions_en: 'Licence required', created_at: '2026-01-01' });
 const cars = [car(ID1, 'Toyota Camry', 'c1', 2800), car(ID2, 'Toyota Fortuner', 'c2', 3200)];
-const send = (res, code, body) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
+const send = (res, code, body) => { const h = { 'content-type': 'application/json' }; if (Array.isArray(body) && code === 200) h['content-range'] = `0-${Math.max(body.length - 1, 0)}/${body.length}`; res.writeHead(code, h); res.end(JSON.stringify(body)); };
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x'); const p = u.pathname.replace('/rest/v1/', '');
   let body = ''; req.on('data', (c) => (body += c)); req.on('end', () => {

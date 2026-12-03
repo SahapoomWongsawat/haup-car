@@ -18,7 +18,7 @@ describe('i18n catalogs', () => {
     }
   });
   it('ICU placeholders match between languages', () => {
-    const ph = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    const ph = (s: string) => [...s.matchAll(/\{(\w+)(?=[,}])/g)].map((m) => m[1]).sort();
     const flat = (o: unknown, p = ''): [string, string][] =>
       typeof o === 'object' && o ? Object.entries(o).flatMap(([k, v]) => flat(v, p ? `${p}.${k}` : k)) : [[p, String(o)]];
     const enMap = new Map(flat(en));
