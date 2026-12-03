@@ -9,7 +9,9 @@ import { SectionHeading, type TextItem } from '@/components/homepage/section-hea
 import { WhyChoose } from '@/components/homepage/why-choose';
 import { LoadError } from '@/components/layout/notice';
 import { buttonVariants } from '@/components/ui/button';
+import { ArrowRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
+import { HeroCar } from '@/components/homepage/hero-car';
 import { asLocale, categoryName } from '@/lib/car-format';
 import { parseSearch } from '@/lib/search-params';
 import { nowMs } from '@/lib/utils/now';
@@ -27,7 +29,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const l = asLocale(locale);
-  const [t, tc] = await Promise.all([getTranslations('home'), getTranslations('common')]);
+  const [t, tc, tn] = await Promise.all([getTranslations('home'), getTranslations('common'), getTranslations('nav')]);
   const state = parseSearch({}, nowMs());
 
   const [cats, cars, popular, promos, reviews, contact] = await Promise.all([
@@ -44,40 +46,55 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <main>
-      <section
-        className="bg-linear-to-br from-brand-navy via-brand-primary to-brand-secondary text-white"
-      >
-        <div className="mx-auto max-w-7xl px-4 pb-24 pt-16 sm:px-6 sm:pb-28 sm:pt-24">
-          <p className="mb-3 text-sm font-medium tracking-wide text-white/80">{t('eyebrow')}</p>
-          <h1 className="max-w-2xl text-4xl font-bold leading-tight sm:text-5xl">{t('title')}</h1>
-          <p className="mt-4 max-w-xl text-lg text-white/85">{t('subtitle')}</p>
+      <section className="relative isolate overflow-hidden bg-brand-navy text-white">
+        <div className="absolute inset-0 -z-10 bg-linear-to-br from-brand-navy via-brand-primary to-brand-secondary/80" aria-hidden />
+        <div className="bg-grid absolute inset-0 -z-10" aria-hidden />
+        <div className="absolute -right-20 -top-24 -z-10 size-[28rem] rounded-full bg-brand-secondary/30 blur-3xl" aria-hidden />
+        <div className="absolute -bottom-40 left-1/4 -z-10 size-96 rounded-full bg-gold/10 blur-3xl" aria-hidden />
+        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 pb-32 pt-14 sm:px-6 sm:pb-36 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pt-24">
+          <div>
+            <p className="enter mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-medium text-white/90 backdrop-blur" style={{ '--i': 0 } as React.CSSProperties}>
+              <span className="size-2 animate-pulse-ring rounded-full bg-gold" aria-hidden />{t('eyebrow')}
+            </p>
+            <h1 className="enter text-gradient max-w-2xl text-balance text-4xl font-bold leading-[1.2] tracking-tight sm:text-5xl lg:text-6xl" style={{ '--i': 1 } as React.CSSProperties}>{t('title')}</h1>
+            <p className="enter mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg" style={{ '--i': 2 } as React.CSSProperties}>{t('subtitle')}</p>
+            <div className="enter mt-8 flex flex-wrap gap-3" style={{ '--i': 3 } as React.CSSProperties}>
+              <Link href="/cars" className="inline-flex h-12 items-center gap-2 rounded-xl bg-white px-7 text-base font-semibold text-brand-primary shadow-lg shadow-black/20 transition-all hover:-translate-y-0.5 hover:bg-brand-light">
+                {tn('cars')}<ArrowRight className="size-4" aria-hidden />
+              </Link>
+              <Link href="/contact" className="inline-flex h-12 items-center rounded-xl border border-white/30 px-7 text-base font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-white/10">
+                {tn('contact')}
+              </Link>
+            </div>
+          </div>
+          <HeroCar className="mx-auto w-full max-w-md sm:max-w-lg lg:max-w-none" />
         </div>
       </section>
 
-      <section className="mx-auto -mt-14 max-w-7xl px-4 sm:px-6" aria-label={t('searchTitle')}>
+      <section className="enter relative z-10 mx-auto -mt-24 max-w-7xl px-4 sm:-mt-28 sm:px-6" style={{ '--i': 4 } as React.CSSProperties} aria-label={t('searchTitle')}>
         <SearchForm locale={locale} state={state} categories={cats.value} />
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
         <SectionHeading title={t('featuredTitle')} subtitle={t('featuredSubtitle')} />
         {cars.failed ? <LoadError locale={locale} /> : cars.value.length === 0 ? (
-          <p className="rounded-card bg-surface p-8 text-center text-ink/70 shadow-soft">{t('featuredEmpty')}</p>
+          <p className="rounded-card border border-dashed border-brand-primary/20 bg-surface p-10 text-center text-ink/70">{t('featuredEmpty')}</p>
         ) : (
           <>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {cars.value.map((c) => <CarCard key={c.id} car={c} locale={locale} imageUrl={images.value[c.id]} category={categoryName(catById.get(c.category_id), l)} query={{}} />)}
             </div>
-            <div className="mt-8 text-center"><Link href="/cars" className={buttonVariants({ variant: 'outline' })}>{tc('viewAll')}</Link></div>
+            <div className="mt-10 text-center"><Link href="/cars" className={buttonVariants({ variant: 'outline', size: 'lg' })}>{tc('viewAll')}<ArrowRight className="size-4" aria-hidden /></Link></div>
           </>
         )}
       </section>
 
       {popular.value.length > 0 ? (
-        <section className="bg-canvas">
-          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+        <section className="bg-linear-to-b from-brand-light/60 to-canvas">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
             <SectionHeading title={t('popularTitle')} subtitle={t('popularSubtitle')} />
             {popular.failed ? <LoadError locale={locale} /> : (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {popular.value.map((car) => <CarCard key={car.id} car={car} locale={locale} imageUrl={images.value[car.id]} category={categoryName(catById.get(car.category_id), l)} query={{}} />)}
               </div>
             )}
@@ -90,12 +107,14 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Promotions title={t('promotionsTitle')} subtitle={t('promotionsSubtitle')} items={promos.value} locale={l} />
       <Reviews title={t('reviewsTitle')} subtitle={t('reviewsSubtitle')} items={reviews.value} locale={l} ratingLabel={(rating: number) => t('ratingLabel', { rating })} />
 
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
-        <div className="rounded-card bg-brand-light p-8 text-center">
-          <h2 className="text-2xl font-bold text-brand-primary">{t('contactTitle')}</h2>
-          <p className="mx-auto mt-2 max-w-xl text-ink/70">{t('contactBody')}</p>
-          {contact.phone ? <p className="mt-2 font-medium text-brand-primary">{contact.phone}</p> : null}
-          <Link href="/contact" className={`${buttonVariants()} mt-5`}>{t('contactCta')}</Link>
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+        <div className="reveal relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-brand-navy via-brand-primary to-brand-secondary p-8 text-center text-white shadow-lift sm:p-14">
+          <div className="bg-grid absolute inset-0 -z-10 opacity-60" aria-hidden />
+          <div className="absolute -right-16 -top-16 -z-10 size-64 rounded-full bg-white/10 blur-2xl" aria-hidden />
+          <h2 className="text-2xl font-bold sm:text-4xl">{t('contactTitle')}</h2>
+          <p className="mx-auto mt-3 max-w-xl text-white/80">{t('contactBody')}</p>
+          {contact.phone ? <p className="mt-3 text-lg font-semibold text-gold">{contact.phone}</p> : null}
+          <Link href="/contact" className="mt-7 inline-flex h-12 items-center gap-2 rounded-xl bg-white px-8 text-base font-semibold text-brand-primary shadow-lg shadow-black/20 transition-all hover:-translate-y-0.5 hover:bg-brand-light">{t('contactCta')}<ArrowRight className="size-4" aria-hidden /></Link>
         </div>
       </section>
     </main>

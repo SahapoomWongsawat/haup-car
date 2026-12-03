@@ -10,7 +10,7 @@ export function LocaleSwitcher() {
   const current = useLocale();
   const pathname = usePathname();
   return (
-    <nav aria-label={t('language')} className="flex items-center rounded-xl border border-brand-primary/15 bg-white p-0.5 text-sm">
+    <nav aria-label={t('language')} className="flex items-center rounded-xl border border-brand-primary/15 bg-white p-0.5 text-xs sm:text-sm">
       {routing.locales.map((l) => (
         <Link
           key={l}
@@ -20,8 +20,8 @@ export function LocaleSwitcher() {
           lang={l}
           aria-current={l === current ? 'true' : undefined}
           aria-label={t('switchTo', { language: l === 'th' ? t('thai') : t('english') })}
-          className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${
-            l === current ? 'bg-brand-primary text-white' : 'text-brand-primary hover:bg-brand-light'
+          className={`rounded-lg px-2.5 py-1.5 font-semibold transition-all sm:px-3 ${
+            l === current ? 'bg-brand-primary text-white shadow-sm' : 'text-brand-primary hover:bg-brand-light'
           }`}
         >
           {l.toUpperCase()}

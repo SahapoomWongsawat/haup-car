@@ -9,19 +9,19 @@ export async function UserMenu({ locale }: { locale: string }) {
   const a = await getAccess();
   if (!a.user)
     return (
-      <div className="flex items-center gap-2">
+      <div className="hidden items-center gap-2 sm:flex">
         <Link href="/login" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t('login')}</Link>
         <Link href="/register" className={buttonVariants({ size: 'sm' })}>{t('register')}</Link>
       </div>
     );
   const label = a.firstName || a.user.email || t('account');
   return (
-    <details className="relative">
-      <summary className="flex h-9 cursor-pointer list-none items-center gap-2 rounded-xl border border-brand-primary/15 bg-white px-3 text-sm font-medium text-brand-primary">
-        <span className="grid size-6 place-items-center rounded-full bg-brand-light text-xs">{label.charAt(0).toUpperCase()}</span>
-        <span className="max-w-28 truncate">{label}</span>
+    <details className="group relative">
+      <summary className="flex h-10 cursor-pointer list-none items-center gap-2 rounded-xl border border-brand-primary/15 bg-white px-2.5 text-sm font-medium text-brand-primary transition-colors hover:bg-brand-light [&::-webkit-details-marker]:hidden">
+        <span className="grid size-6 place-items-center rounded-full bg-linear-to-br from-brand-secondary to-brand-primary text-xs font-bold text-white">{label.charAt(0).toUpperCase()}</span>
+        <span className="hidden max-w-28 truncate sm:inline">{label}</span>
       </summary>
-      <div className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-brand-primary/10 bg-white p-1.5 shadow-soft">
+      <div className="absolute right-0 z-50 mt-2 w-56 origin-top-right animate-fade-in rounded-2xl border border-brand-primary/10 bg-white p-1.5 shadow-lift">
         <Link href="/profile" className="block rounded-lg px-3 py-2 text-sm hover:bg-brand-light">{t('profile')}</Link>
         {a.isStaffMember ? <Link href="/admin/dashboard" className="block rounded-lg px-3 py-2 text-sm hover:bg-brand-light">{t('admin')}</Link> : null}
         <form action={logoutAction}>
@@ -30,5 +30,18 @@ export async function UserMenu({ locale }: { locale: string }) {
         </form>
       </div>
     </details>
+  );
+}
+
+/** Guest-only auth links shown inside the mobile drawer (the header row has no room for them). */
+export async function MobileAuthLinks({ locale }: { locale: string }) {
+  const t = await getTranslations({ locale, namespace: 'nav' });
+  const a = await getAccess();
+  if (a.user) return null;
+  return (
+    <div className="mt-auto grid grid-cols-2 gap-3 border-t border-brand-primary/10 pt-5 sm:hidden">
+      <Link href="/login" className={buttonVariants({ variant: 'outline', size: 'md' })}>{t('login')}</Link>
+      <Link href="/register" className={buttonVariants({ size: 'md' })}>{t('register')}</Link>
+    </div>
   );
 }

@@ -12,12 +12,96 @@
   --color-success: #16a36a;
   --color-warning: #e9a23b;
   --color-danger: #dc4545;
+  --color-gold: #c9a66b;
 
-  --radius-card: 1rem;
+  --radius-card: 1.25rem;
   --shadow-soft: 0 1px 2px rgb(16 36 62 / 0.04), 0 8px 24px rgb(16 36 62 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(16 36 62 / 0.05), 0 18px 40px -8px rgb(16 36 62 / 0.18);
+  --shadow-glow: 0 10px 40px -10px rgb(55 120 187 / 0.55);
   --font-sans: var(--font-noto-thai), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.8s ease-out both;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-drive: drive 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pulse-ring: pulse-ring 2.4s ease-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes drive {
+    from { opacity: 0; transform: translateX(80px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgb(55 120 187 / 0.45); }
+    80%, 100% { box-shadow: 0 0 0 14px rgb(55 120 187 / 0); }
+  }
 }
 
-html { background: var(--color-canvas); color: var(--color-ink); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+html { background: var(--color-canvas); color: var(--color-ink); scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 :focus-visible { outline: 2px solid var(--color-brand-secondary); outline-offset: 2px; }
+::selection { background: rgb(55 120 187 / 0.25); }
+
+/* Decorative utilities (no JS; safe for server components) */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 70% 40%, black 10%, transparent 70%);
+}
+.text-gradient {
+  background: linear-gradient(120deg, #fff 20%, #a9cdf0 60%, #e6d3ae 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.glass {
+  background: rgb(255 255 255 / 0.72);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+
+/* Scroll reveal: pure CSS where supported, plain visible content elsewhere. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 32%;
+  }
+  .site-header {
+    animation: header-shadow linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 120px;
+  }
+  @keyframes header-shadow {
+    from { box-shadow: 0 0 0 rgb(16 36 62 / 0); background-color: rgb(255 255 255 / 0.55); }
+    to { box-shadow: 0 8px 30px rgb(16 36 62 / 0.08); background-color: rgb(255 255 255 / 0.9); }
+  }
+}
+
+/* Staggered hero entrance */
+.enter { animation: var(--animate-fade-up); animation-delay: calc(var(--i, 0) * 110ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    animation-timeline: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
