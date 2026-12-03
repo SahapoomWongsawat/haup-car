@@ -16,7 +16,8 @@ http.createServer((req, res) => {
     if (p === 'public_cars') { let r = cars; if (eq('id')) r = r.filter((c) => c.id === eq('id')); if (eq('category_id')) r = r.filter((c) => c.category_id === eq('category_id')); return out(r); }
     if (p === 'car_images') return out([]);
     if (p === 'website_settings') return out([{ value: { phone: '081-234-5678', email: 'hello@example.com', address_th: '123 ถนนตัวอย่าง', address_en: '123 Example Road', hours_en: 'Daily 08:00 - 20:00' } }]);
-    if (p === 'rpc/search_available_cars') { const a = JSON.parse(body || '{}'); return send(res, 200, a.p_category_slug === 'suv' ? [cars[1]] : cars.slice(0, 1)); }  // pretend Fortuner busy unless category=suv
+    if (p === 'rpc/search_available_cars') { const a = JSON.parse(body || '{}'); return send(res, 200, a.p_category_slug === 'suv' ? [cars[1]] : cars.slice(0, 1)); }
+    if (p === 'rpc/popular_cars') return send(res, 200, cars);  // pretend Fortuner busy unless category=suv
     if (p === 'rpc/get_car_availability') { const M = Date.parse(JSON.parse(body).p_from), D = 86400000, H = 3600000;   // blocks positioned relative to the requested month start (00:00 Bangkok)
       const iso = (ms) => new Date(ms).toISOString();
       return send(res, 200, [

@@ -95,6 +95,13 @@ export async function listCars(opts: { pickupAt?: string; returnAt?: string; cat
   return (await listCarsPaged({ ...rest, pageSize: limit ?? 100, page: 1 })).items;
 }
 
+export async function listPopularCars(limit = 6): Promise<PublicCar[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('popular_cars', { p_limit: limit });
+  if (error) throw new Error('DB_ERROR');
+  return (data ?? []) as unknown as PublicCar[];
+}
+
 export async function getCar(id: string): Promise<PublicCar | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.from('public_cars').select(CAR_COLUMNS).eq('id', id).maybeSingle();

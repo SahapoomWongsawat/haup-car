@@ -10,7 +10,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
   const list = images.length ? images : [undefined];
   return (
     <div className="space-y-3">
-      <div className="aspect-[16/10] overflow-hidden rounded-card bg-brand-light shadow-soft">
+      <div className="aspect-16/10 overflow-hidden rounded-card bg-brand-light shadow-soft">
         <CarImage src={list[i]} alt={t('imageOf', { name })} className="size-full" />
       </div>
       {images.length > 1 ? (

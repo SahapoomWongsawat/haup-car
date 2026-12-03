@@ -12,7 +12,9 @@ export async function CarCard({ car, locale, imageUrl, category, query }: { car:
   const l = asLocale(locale);
   return (
     <Link href={{ pathname: `/cars/${car.id}`, query }} className="group flex flex-col overflow-hidden rounded-card bg-surface shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-lg">
-      <div className="aspect-[16/10] overflow-hidden bg-brand-light">
+      <div
+        className="aspect-16/10 overflow-hidden bg-brand-light"
+      >
         <CarImage src={imageUrl} alt={t('imageOf', { name: car.name })} className="size-full transition-transform duration-300 group-hover:scale-105" />
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">

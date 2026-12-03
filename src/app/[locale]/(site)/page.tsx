@@ -2,7 +2,11 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CarCard } from '@/components/cars/car-card';
 import { SearchForm } from '@/components/cars/search-form';
-import { Promotions, RentalSteps, Reviews, SectionHeading, WhyChoose, type TextItem } from '@/components/homepage/homepage';
+import { Promotions } from '@/components/homepage/promotions';
+import { RentalSteps } from '@/components/homepage/rental-steps';
+import { Reviews } from '@/components/homepage/reviews';
+import { SectionHeading, type TextItem } from '@/components/homepage/section-heading';
+import { WhyChoose } from '@/components/homepage/why-choose';
 import { LoadError } from '@/components/layout/notice';
 import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
@@ -10,7 +14,7 @@ import { asLocale, categoryName } from '@/lib/car-format';
 import { parseSearch } from '@/lib/search-params';
 import { nowMs } from '@/lib/utils/now';
 import { settle } from '@/lib/utils/safe';
-import { getCategories, getPrimaryImages, listCars } from '@/services/car.service';
+import { getCategories, getPrimaryImages, listCars, listPopularCars } from '@/services/car.service';
 import { getContactInfo, listPromotions, listReviews } from '@/services/content.service';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -26,19 +30,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const [t, tc] = await Promise.all([getTranslations('home'), getTranslations('common')]);
   const state = parseSearch({}, nowMs());
 
-  const [cats, cars, promos, reviews, contact] = await Promise.all([
+  const [cats, cars, popular, promos, reviews, contact] = await Promise.all([
     settle(getCategories(), []),
     settle(listCars({ limit: 6, newestFirst: true }), []),
+    settle(listPopularCars(6), []),
     settle(listPromotions(3), []),
     settle(listReviews(3), []),
     getContactInfo(),
   ]);
-  const images = await settle(getPrimaryImages(cars.value.map((c) => c.id)), {});
+  const imageIds = [...new Set([...cars.value, ...popular.value].map((car) => car.id))];
+  const images = await settle(getPrimaryImages(imageIds), {});
   const catById = new Map(cats.value.map((c) => [c.id, c]));
 
   return (
     <main>
-      <section className="bg-gradient-to-br from-brand-navy via-brand-primary to-brand-secondary text-white">
+      <section
+        className="bg-linear-to-br from-brand-navy via-brand-primary to-brand-secondary text-white"
+      >
         <div className="mx-auto max-w-7xl px-4 pb-24 pt-16 sm:px-6 sm:pb-28 sm:pt-24">
           <p className="mb-3 text-sm font-medium tracking-wide text-white/80">{t('eyebrow')}</p>
           <h1 className="max-w-2xl text-4xl font-bold leading-tight sm:text-5xl">{t('title')}</h1>
@@ -63,6 +71,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </>
         )}
       </section>
+
+      {popular.value.length > 0 ? (
+        <section className="bg-canvas">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
+            <SectionHeading title={t('popularTitle')} subtitle={t('popularSubtitle')} />
+            {popular.failed ? <LoadError locale={locale} /> : (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {popular.value.map((car) => <CarCard key={car.id} car={car} locale={locale} imageUrl={images.value[car.id]} category={categoryName(catById.get(car.category_id), l)} query={{}} />)}
+              </div>
+            )}
+          </div>
+        </section>
+      ) : null}
 
       <WhyChoose title={t('whyTitle')} items={t.raw('why') as TextItem[]} />
       <RentalSteps title={t('processTitle')} items={t.raw('steps') as TextItem[]} />

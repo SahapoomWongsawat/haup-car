@@ -8,7 +8,7 @@ Next.js 16 (App Router) · TypeScript strict · Tailwind 4 · next-intl (TH/EN) 
 | 1 Architecture & setup | Done — builds, lints, type-checks, smoke-tested |
 | 2 Database & security | Done — 4 migrations, tested on real PostgreSQL 16 |
 | 3 Auth + RBAC (register/login/reset, profile, admin guard, staff & permission management) | Done — DB/unit/build tested; **live Supabase Auth flows not yet exercised** (see below) |
-| 4 Customer frontend (home, car list/search, car detail + availability calendar + price quote, About/FAQ/Contact/Terms/Privacy, sitemap/robots) | Done — DB/unit/build tested + smoke-tested against a fake REST backend |
+| 4 Customer frontend (home, popular/featured cars, car list/search, car detail + availability calendar + price quote, real contact settings, About/FAQ/Contact/Terms/Privacy, sitemap/robots) | Done — unit/build tested + smoke-tested against a fake REST backend; live Supabase smoke remains pending |
 | 5+ Car management, booking UI, admin, payments UI, email, e2e, deploy | Not started |
 
 ## Quick start
@@ -78,5 +78,5 @@ buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup ·
 - Car photos use `public/images/placeholders/car.svg` until images are uploaded (Phase 5, Supabase Storage bucket `car-images`).
 - Contact details come from `website_settings` key `contact` (public). Dev seed adds sample values; in production they will be editable in the back office (Phase 10). Until set, the contact page says so.
 - Terms/Privacy text is a **generic draft** — have it reviewed for your business and PDPA before go-live.
-- Not built (no data source yet): customer reviews, promotions/banners, "popular cars" (needs booking statistics). They are in the original brief and are scheduled with Phase 8/10.
+- Customer reviews and promotions are served from public Supabase tables. Popular cars are ranked by approved/completed booking counts through a privacy-safe public RPC.
 - Smoke tests: `tests/support/fake-postgrest.mjs` (tiny PostgREST stand-in) + `tests/support/smoke-customer-pages.py` run against `next start` (see header of each file). They are local aids, not a replacement for Playwright (Phase 11).

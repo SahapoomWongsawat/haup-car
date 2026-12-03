@@ -32,6 +32,28 @@ export type ContactInfo = {
 };
 
 export async function getContactInfo(): Promise<ContactInfo> {
-  // TODO: read from website_settings once the schema is confirmed
-  return { phone: null, email: null, line: null, address_th: null, address_en: null, hours_th: null, hours_en: null };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('website_settings')
+    .select('value')
+    .eq('key', 'contact')
+    .eq('is_public', true)
+    .maybeSingle();
+  if (error) throw new Error('DB_ERROR');
+
+  const value = (data?.value ?? {}) as Record<string, unknown>;
+  const nullableText = (key: string) => {
+    const text = value[key];
+    return typeof text === 'string' && text.trim() ? text.trim() : null;
+  };
+
+  return {
+    phone: nullableText('phone'),
+    email: nullableText('email'),
+    line: nullableText('line') ?? nullableText('line_id'),
+    address_th: nullableText('address_th'),
+    address_en: nullableText('address_en'),
+    hours_th: nullableText('hours_th'),
+    hours_en: nullableText('hours_en'),
+  };
 }

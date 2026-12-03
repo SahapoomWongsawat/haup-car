@@ -39,6 +39,8 @@
     "featuredTitle": "Featured cars",
     "featuredSubtitle": "Ready to rent, with clear daily prices",
     "featuredEmpty": "No cars are available right now.",
+    "popularTitle": "Popular cars",
+    "popularSubtitle": "Cars booked most often by customers",
     "whyTitle": "Why choose HAUP CAR",
     "why": [
       {

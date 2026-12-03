@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server';
-import { contactSchema, type ContactField } from '@/schemas/contact';
+import { contactSchema, type ContactField } from '@/lib/validations/contact';
 
 export type ContactState = {
   status: 'idle' | 'ok' | 'error';
