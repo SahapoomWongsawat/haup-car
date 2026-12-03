@@ -1,0 +1,493 @@
+{
+  "meta": {
+    "title": "HAUP CAR | Car Rental",
+    "description": "Book rental cars online with real-time availability, transparent pricing and professional service."
+  },
+  "common": {
+    "language": "Language",
+    "switchTo": "Switch to {language}",
+    "thai": "ไทย",
+    "english": "English",
+    "loading": "Loading...",
+    "backHome": "Back to home",
+    "perDay": "per day",
+    "loadError": "We couldn't load this right now. Please try again.",
+    "viewAll": "View all"
+  },
+  "nav": {
+    "home": "Home",
+    "mainMenu": "Main menu",
+    "login": "Sign in",
+    "register": "Sign up",
+    "profile": "My profile",
+    "admin": "Back office",
+    "logout": "Sign out",
+    "account": "Account",
+    "cars": "Cars",
+    "about": "About us",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "terms": "Terms & Conditions",
+    "privacy": "Privacy Policy",
+    "menu": "Menu"
+  },
+  "home": {
+    "eyebrow": "Car rental service",
+    "title": "Rent a car with confidence",
+    "subtitle": "Check real-time availability by date and time, book online and track your booking at any time.",
+    "searchTitle": "Find an available car",
+    "featuredTitle": "Featured cars",
+    "featuredSubtitle": "Ready to rent, with clear daily prices",
+    "featuredEmpty": "No cars are available right now.",
+    "whyTitle": "Why choose HAUP CAR",
+    "why": [
+      {
+        "t": "Real-time availability",
+        "d": "We check dates and times, including turnaround time, to prevent double bookings."
+      },
+      {
+        "t": "Transparent pricing",
+        "d": "See the rental price, deposit and balance before you confirm."
+      },
+      {
+        "t": "Track your booking",
+        "d": "View booking and payment status anytime in your account."
+      },
+      {
+        "t": "Your data stays private",
+        "d": "Your documents and personal details are visible only to you and authorised staff."
+      }
+    ],
+    "processTitle": "How renting works",
+    "steps": [
+      {
+        "t": "Choose a car and dates",
+        "d": "Search for cars available for your dates and times."
+      },
+      {
+        "t": "Sign in and confirm",
+        "d": "Review the price summary and confirm your booking."
+      },
+      {
+        "t": "Wait for approval",
+        "d": "Our team reviews and approves your booking."
+      },
+      {
+        "t": "Pick up and go",
+        "d": "Show your documents, pay, and collect the car."
+      }
+    ],
+    "contactTitle": "Questions or need help?",
+    "contactBody": "Our team is happy to help with rentals and bookings.",
+    "contactCta": "Contact us",
+    "promotionsTitle": "Promotions",
+    "promotionsSubtitle": "Special offers from HAUP CAR",
+    "reviewsTitle": "Customer reviews",
+    "reviewsSubtitle": "Experiences from real customers",
+    "ratingLabel": "Rated {rating} out of 5"
+    },
+  "footer": {
+    "rights": "All rights reserved",
+    "tagline": "Car rental made simple, with clear pricing",
+    "links": "Links",
+    "legal": "Legal"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page may have moved or no longer exists."
+  },
+  "status": {
+    "booking": {
+      "pending": "Pending approval",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled",
+      "completed": "Completed"
+    },
+    "payment": {
+      "unpaid": "Unpaid",
+      "deposit_paid": "Deposit paid",
+      "partially_paid": "Partially paid",
+      "paid": "Paid",
+      "refund_pending": "Refund pending",
+      "refunded": "Refunded"
+    },
+    "availability": {
+      "available": "Available",
+      "booked": "Unavailable",
+      "pending": "Pending booking",
+      "maintenance": "Maintenance / closed"
+    }
+  },
+  "validation": {
+    "required": "This field is required",
+    "email_invalid": "Invalid email address",
+    "phone_invalid": "Invalid phone number",
+    "password_min": "Password must be at least 8 characters",
+    "password_max": "Password is too long",
+    "password_letter": "Password must contain at least one letter",
+    "password_digit": "Password must contain at least one number",
+    "password_mismatch": "Passwords do not match",
+    "date_invalid": "Invalid date",
+    "time_invalid": "Invalid time",
+    "return_after_pickup": "Return date and time must be after pickup"
+  },
+  "errors": {
+    "NOT_AUTHENTICATED": "Please sign in first",
+    "FORBIDDEN": "You do not have permission to do this",
+    "ACCOUNT_DISABLED": "This account has been suspended",
+    "EMAIL_NOT_VERIFIED": "Please verify your email before booking",
+    "PROFILE_INCOMPLETE": "Please add your phone number to your profile before booking",
+    "BOOKING_CONFLICT": "These dates are no longer available. Please choose different dates or times.",
+    "MAINTENANCE_CONFLICT": "This period overlaps another booking or maintenance",
+    "INVALID_PERIOD": "The selected period is invalid",
+    "PICKUP_TOO_SOON": "Pickup time is too soon. Please book in advance.",
+    "PERIOD_TOO_LONG": "The rental period is too long. Please contact us.",
+    "CAR_NOT_FOUND": "This car was not found or is not available for rent",
+    "BOOKING_NOT_FOUND": "Booking not found",
+    "PAYMENT_NOT_FOUND": "Payment not found",
+    "NOT_FOUND": "Not found",
+    "INVALID_STATUS": "The current status does not allow this action",
+    "REASON_REQUIRED": "Please provide a reason",
+    "CANCEL_WINDOW_PASSED": "The self-service cancellation window has passed. Please contact us.",
+    "RENTAL_NOT_STARTED": "The rental has not started yet",
+    "INVALID_AMOUNT": "Invalid amount",
+    "OVERPAYMENT": "Payment exceeds the amount due",
+    "REFUND_EXCEEDS_PAID": "Refund exceeds the amount paid",
+    "BOOKING_NOT_PAYABLE": "This booking cannot accept payments",
+    "INVALID_SLIP_PATH": "Invalid payment proof file",
+    "DESCRIPTION_REQUIRED": "Please provide a description",
+    "CANNOT_CHANGE_OWN_ROLE": "You cannot change your own role",
+    "ONLY_SUPER_ADMIN_CAN_MANAGE_SUPER_ADMIN": "Only a Super Admin can manage Super Admins",
+    "VALIDATION_FAILED": "Invalid data. Please check and try again.",
+    "DUPLICATE": "This already exists",
+    "RATE_LIMITED": "Too many attempts. Please try again later.",
+    "UNKNOWN": "Something went wrong. Please try again.",
+    "INVALID_CREDENTIALS": "Incorrect email or password",
+    "EMAIL_NOT_CONFIRMED": "Please confirm your email before signing in",
+    "WEAK_PASSWORD": "This password is not secure enough",
+    "INVALID_LINK": "This link is invalid or expired. Please request a new one.",
+    "INVALID_ROLE": "Invalid role",
+    "LAST_SUPER_ADMIN": "At least one active Super Admin is required",
+    "CANNOT_MODIFY_SELF": "You cannot do this to your own account"
+  },
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "remember": "Remember me",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone number",
+    "passwordHint": "At least 8 characters with letters and numbers",
+    "submitting": "Please wait...",
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Sign in to book cars and view your bookings",
+      "submit": "Sign in",
+      "forgot": "Forgot password?",
+      "noAccount": "Don't have an account?",
+      "signUp": "Sign up"
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "Create an account to start booking",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "checkEmailTitle": "Check your email",
+      "checkEmailBody": "We sent a confirmation link to your email. Click it to activate your account."
+    },
+    "forgot": {
+      "title": "Forgot password",
+      "subtitle": "Enter your email and we'll send you a link to set a new password",
+      "submit": "Send reset link",
+      "sentTitle": "Request sent",
+      "sentBody": "If this email exists in our system, you will receive a reset link within a few minutes.",
+      "back": "Back to sign in"
+    },
+    "reset": {
+      "title": "Set a new password",
+      "subtitle": "Enter your new password",
+      "submit": "Save new password",
+      "done": "Your password has been changed"
+    }
+  },
+  "profile": {
+    "title": "My profile",
+    "info": "Personal information",
+    "language": "Preferred language",
+    "save": "Save",
+    "saved": "Saved successfully",
+    "emailSection": "Change email",
+    "emailHelp": "Current email: {email}. We'll send confirmation links to the relevant addresses.",
+    "newEmail": "New email",
+    "emailSent": "Confirmation link sent. Please check your email.",
+    "passwordSection": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "passwordChanged": "Password changed successfully"
+  },
+  "admin": {
+    "title": "Back office",
+    "dashboard": "Dashboard",
+    "staff": "Staff & permissions",
+    "welcome": "Hello {name}",
+    "yourRole": "Your role",
+    "yourPermissions": "What you can do",
+    "soon": "Statistics and other menus will be enabled in the next stages."
+  },
+  "staff": {
+    "title": "Staff & admin management",
+    "subtitle": "Add admins, assign roles and fine-tune permissions per person",
+    "add": "Add admin / staff",
+    "addHelp": "If the email is not registered yet, an invitation email is sent so they can set their own password.",
+    "addSubmit": "Add",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "status": "Status",
+    "lastLogin": "Last sign-in",
+    "manage": "Manage",
+    "never": "Never",
+    "active": "Active",
+    "suspended": "Suspended",
+    "back": "Back to list",
+    "saveRole": "Save role",
+    "suspend": "Suspend account",
+    "activate": "Activate account",
+    "reason": "Reason",
+    "reasonPlaceholder": "Reason for suspension",
+    "permissions": "Per-function permissions",
+    "permissionsHelp": "Use the role default, or explicitly allow / deny for this person",
+    "savePermissions": "Save permissions",
+    "inherit": "Role default",
+    "grant": "Allow",
+    "deny": "Deny",
+    "roleDefault": "Role default",
+    "allowed": "Yes",
+    "notAllowed": "No",
+    "selfNote": "This is your own account, so you cannot change your own role or permissions.",
+    "ok": "Saved successfully"
+  },
+  "roles": {
+    "super_admin": "Super Admin",
+    "admin": "Admin",
+    "staff": "Staff",
+    "customer": "Customer"
+  },
+    "permissions": {
+    "car": { "view": "View cars", "manage": "Manage cars" },
+    "pricing": { "manage": "Manage pricing" },
+    "booking": {
+      "view": "View bookings",
+      "edit": "Edit bookings",
+      "approve": "Approve/reject bookings",
+      "cancel": "Cancel bookings",
+      "handover": "Vehicle handover"
+    },
+    "customer": { "view": "View customers", "edit": "Edit customers" },
+    "document": { "review": "Review documents" },
+    "payment": {
+      "view": "View payments",
+      "record": "Record payments",
+      "review": "Review/amend payments",
+      "refund": "Refunds"
+    },
+    "maintenance": { "view": "View maintenance", "manage": "Manage maintenance" },
+    "calendar": { "view": "View calendar" },
+    "report": { "view": "View reports" },
+    "audit": { "view": "View audit logs" },
+    "notification": { "manage": "Manage notifications" },
+    "content": { "manage": "Manage website content" },
+    "staff": { "manage": "Manage staff & permissions" },
+    "settings": { "manage": "System settings" }
+  },
+  "search": {
+    "title": "Find an available car by date and time",
+    "pickupDate": "Pick-up date",
+    "pickupTime": "Pick-up time",
+    "returnDate": "Return date",
+    "returnTime": "Return time",
+    "category": "Car type",
+    "allCategories": "All types",
+    "submit": "Search cars",
+    "invalidPeriod": "Return date and time must be after pick-up"
+  },
+  "cars": {
+    "title": "Choose a car",
+    "subtitle": "All cars currently open for rent",
+    "count": "{count} cars found",
+    "countForPeriod": "{count} cars available from {from} to {to}",
+    "none": "No cars match your search",
+    "noneHint": "Try different dates or another car type",
+    "clear": "Clear search"
+  },
+  "filters": {
+    "q": "Search cars",
+    "qPlaceholder": "Brand or model",
+    "transmission": "Transmission",
+    "any": "Any",
+    "fuel": "Fuel",
+    "seats": "Min. seats",
+    "minPrice": "Min price/day",
+    "maxPrice": "Max price/day",
+    "apply": "Apply",
+    "reset": "Clear filters",
+    "prev": "Previous",
+    "next": "Next",
+    "page": "Page {page} of {pages}"
+  },
+  "car": {
+    "transmission": {
+      "auto": "Automatic",
+      "manual": "Manual"
+    },
+    "fuel": {
+      "petrol": "Petrol",
+      "diesel": "Diesel",
+      "hybrid": "Hybrid",
+      "ev": "Electric",
+      "lpg": "LPG"
+    },
+    "seats": "{count} seats",
+    "year": "{year}",
+    "color": "{color}",
+    "from": "From",
+    "details": "Details",
+    "features": "Features",
+    "conditions": "Rental conditions",
+    "noDescription": "No additional details yet.",
+    "noImage": "No image yet",
+    "imageOf": "Photo of {name}",
+    "availability": "Availability calendar",
+    "availabilityHelp": "Shows only which days are free or unavailable. No customer details are shown.",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "legend": {
+      "available": "Available",
+      "pending": "Pending (temporarily held)",
+      "booked": "Unavailable",
+      "maintenance": "Maintenance / closed",
+      "partial": "Partly available",
+      "past": "Past"
+    }
+  },
+  "quote": {
+    "title": "Price & availability",
+    "help": "Choose dates and times to check availability and see the price.",
+    "check": "Check",
+    "available": "Available for these dates",
+    "unavailable": "These dates can't be booked",
+    "days": "Days",
+    "daysValue": "{count} days",
+    "pricePerDay": "Price per day",
+    "total": "Rental total",
+    "deposit": "Estimated deposit",
+    "note": "This is an estimate. The final amount is confirmed when you book.",
+    "loginToBook": "Sign in to book",
+    "signedIn": "You're signed in",
+    "bookingSoon": "Booking confirmation will be enabled in the next stage.",
+    "notFound": "Car not found"
+  },
+  "pages": {
+    "contact": {
+      "title": "Contact us",
+      "intro": "Questions about rentals, bookings or payments? Reach us through the channels below.",
+      "phone": "Phone",
+      "email": "Email",
+      "line": "LINE",
+      "address": "Address",
+      "hours": "Opening hours",
+      "empty": "Contact details will appear here once the business sets them in the back office."
+    },
+    "about": {
+      "title": "About HAUP CAR",
+      "intro": "HAUP CAR provides car rental with an online booking system that checks real availability by date and time.",
+      "sections": [
+        {
+          "h": "What we stand for",
+          "p": "Accurate bookings, transparent pricing and careful protection of customer data."
+        },
+        {
+          "h": "Our service",
+          "p": "A range of cars from economy to family and luxury, with a team to help throughout your rental."
+        }
+      ]
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "intro": "Answers to common customer questions",
+      "items": [
+        {
+          "q": "Do I need to sign in to book?",
+          "a": "Yes, you must sign in before confirming a booking, but you can search cars and view the availability calendar without an account."
+        },
+        {
+          "q": "Can a car with a pending booking be booked by someone else?",
+          "a": "No. Dates with a pending request are held until our team approves or rejects it."
+        },
+        {
+          "q": "Why can't I book right after a return?",
+          "a": "We keep a short turnaround period for cleaning and inspecting the car."
+        },
+        {
+          "q": "How do I pay?",
+          "a": "Payments are recorded by the business (cash, bank transfer or PromptPay). Details are provided after you book."
+        },
+        {
+          "q": "Can I cancel?",
+          "a": "You can cancel yourself up to a set time before pick-up. After that, please contact our team."
+        }
+      ]
+    },
+    "terms": {
+      "title": "Terms & Conditions",
+      "intro": "Please read before using the service. By using the site and booking you accept these terms.",
+      "sections": [
+        {
+          "h": "Renter requirements",
+          "p": "Renters must hold a valid driving licence and show identity documents as required before pick-up."
+        },
+        {
+          "h": "Booking and approval",
+          "p": "A booking is confirmed once approved by the business, which may reject a booking and will state the reason."
+        },
+        {
+          "h": "Rental price and deposit",
+          "p": "Rental is charged per day (each 24 hours counts as one day) and a deposit may apply as shown on your booking."
+        },
+        {
+          "h": "Cancellation",
+          "p": "Customers may cancel themselves within the time allowed by the system; after that, please contact the team."
+        },
+        {
+          "h": "Damage and use of the car",
+          "p": "The renter is responsible for damage and fines incurred during the rental, according to each car's conditions."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "intro": "We collect and use only the data needed to provide car rental services.",
+      "sections": [
+        {
+          "h": "Data we collect",
+          "p": "Name, email, phone number, booking and payment records, and identity documents you upload."
+        },
+        {
+          "h": "Purposes",
+          "p": "To process bookings, contact you, verify identity, prevent fraud and comply with the law."
+        },
+        {
+          "h": "How we protect it",
+          "p": "Personal documents are stored privately and visible only to you and authorised staff. The public calendar never shows who booked."
+        },
+        {
+          "h": "Your rights",
+          "p": "You may request access, correction or deletion of your data by contacting us, as provided by data protection law."
+        }
+      ]
+    }
+  }
+}

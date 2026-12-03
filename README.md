@@ -1,0 +1,82 @@
+# HAUP CAR — Car Rental Booking & Management Platform
+
+Next.js 16 (App Router) · TypeScript strict · Tailwind 4 · next-intl (TH/EN) · Supabase (Postgres, Auth, Storage).
+
+## Status
+| Phase | State |
+|---|---|
+| 1 Architecture & setup | Done — builds, lints, type-checks, smoke-tested |
+| 2 Database & security | Done — 4 migrations, tested on real PostgreSQL 16 |
+| 3 Auth + RBAC (register/login/reset, profile, admin guard, staff & permission management) | Done — DB/unit/build tested; **live Supabase Auth flows not yet exercised** (see below) |
+| 4 Customer frontend (home, car list/search, car detail + availability calendar + price quote, About/FAQ/Contact/Terms/Privacy, sitemap/robots) | Done — DB/unit/build tested + smoke-tested against a fake REST backend |
+| 5+ Car management, booking UI, admin, payments UI, email, e2e, deploy | Not started |
+
+## Quick start
+```bash
+npm install
+cp .env.example .env.local        # fill Supabase values
+npx supabase start                # local stack (needs Docker) ; or link a hosted dev project
+npx supabase db reset             # applies supabase/migrations + seed.sql (DEV ONLY)
+npm run admin:create-first        # invites the first super admin (FIRST_ADMIN_EMAIL)
+npm run dev                       # http://localhost:3000  -> /th
+```
+Production: run migrations only (`supabase db push`); never `seed.sql`.
+
+## Verification commands
+| Command | What it proves |
+|---|---|
+| `npm run typecheck` / `npm run lint` | strict TS, ESLint (localStorage/sessionStorage banned) |
+| `npm test` | 61 unit tests (i18n parity, DB↔TS permission/error/enum sync, validation, TZ, open-redirect) |
+| `npm run test:db` | applies migrations to a scratch Postgres and runs `supabase/tests/*` incl. 12-session concurrent booking race (needs local PostgreSQL; edit `PSQL` in `run_tests.sh` for your setup) |
+| `npm run build` | production build |
+
+## Architecture rules
+- **All booking/payment mutations are Postgres RPCs** (`create_booking`, `approve_booking`, `update_booking`, `record_payment`, …). One transaction each; Next.js only calls them.
+- **No double booking**: `car_blocks` has `EXCLUDE USING gist (car_id =, period &&) WHERE active`. Bookings *and* maintenance write blocks via triggers. Range = `[pickup, return + buffer)`.
+- **Pending and Approved lock; Rejected/Cancelled/Completed release.**
+- **Public calendar** = `get_car_availability()` → `(start_at, end_at, kind)` only. `bookings`, `profiles`, `cars` (license plate) are not readable by `anon`.
+- **Permissions** = role defaults + per-user overrides (`has_permission()`), enforced in RLS and in every RPC. Roles can't be self-assigned (RLS + trigger); role comes from DB, never signup metadata.
+- **Audit/history tables are append-only** (triggers block UPDATE/DELETE even for superusers).
+- Error contract: SQL raises stable codes (`BOOKING_CONFLICT`…) → `src/lib/errors.ts` → `messages/*.json` `errors.*`.
+- Service-role key only in `src/lib/supabase/admin.ts` (`server-only`).
+
+## Decisions (defaults — change in `system_settings`, no redeploy)
+buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup · min lead 60 min · max rental 90 days · price = daily × ceil(hours/24) · `admin` role lacks `staff.manage`, `settings.manage`, `audit.view` (grant individually via overrides).
+
+## Known limitations (honest list)
+- Admin URL is `/th/admin` / `/en/admin` (locale prefix); `/admin` is not a separate unlocalized app.
+- `admin_activity_logs.ip_address` is not filled by the DB (it would be the Next.js server IP); capture it in the Phase 3+ server layer if required.
+- Completing a booking early releases the slot immediately (no residual cleaning buffer).
+- `src/types/database.ts` not generated yet: run `npm run db:types` after `supabase start`.
+- Storage migration (0004) and `scripts/create-first-admin.ts` are **not executed** here (need a real Supabase project). Playwright e2e is not written yet (Phase 11).
+- Pricing rules table exists but is not applied yet (v1 = flat daily price).
+
+## Phase 3: Supabase dashboard settings (required once)
+1. **Authentication → URL Configuration**: Site URL = `http://localhost:3000`; add Redirect URL `http://localhost:3000/auth/callback`. (Add your production domain too before go-live.)
+2. **Authentication → Providers → Email**: for development you may turn **Confirm email OFF** (register then works immediately). Turn it **ON** before production: customers must verify their email before they can book (`create_booking` enforces this).
+3. Apply the new migration: `npx supabase db push --remote` (adds `my_role`, `my_permissions`, `list_staff`, `set_user_role`, `set_user_active`, override auditing, last-super-admin guard).
+4. First Super Admin: create a user in Dashboard → Authentication → Users (Auto Confirm), then in SQL Editor:
+   `update user_roles set role_key = 'super_admin' where user_id = (select id from auth.users where email = 'you@example.com');`
+
+## What Phase 3 added
+- Pages: `/{th|en}/login`, `/register`, `/forgot-password`, `/reset-password`, `/profile`, `/admin/dashboard`, `/admin/staff`, `/admin/staff/[id]`; email-link handler `/auth/callback`.
+- "Remember me" off => session cookies (no persistence). Post-login redirect only to same-site paths.
+- Admin area returns 404 (not 403) to customers/suspended users; permissions are read from the DB per request (`my_permissions()`), never from the browser.
+- Staff management (needs `staff.manage`, Super Admin by default): invite/assign roles, suspend/activate (reason required), per-permission allow/deny overrides, all audited. You cannot edit yourself; only a Super Admin can touch Super Admins; the last active Super Admin cannot be demoted or suspended.
+
+## Limitations added in Phase 3
+- Rate limiting is in-memory per server instance (best-effort); real protection is Supabase Auth limits (+ WAF later).
+- Registering with an already-used email reports "already exists" (needed for the duplicate-email requirement; this reveals which emails are registered).
+- Email delivery uses Supabase's built-in mailer (low hourly limit). Custom SMTP/Resend comes in Phase 10.
+- Not yet exercised against a real Supabase project: signUp/signIn/reset/invite flows, `/auth/callback` code exchange, "remember me" cookie behaviour. Unit/DB/build/smoke tests cover everything around them.
+
+## Phase 4 notes
+- New migration `0006_public_quote.sql`: `public_quote()` lets anonymous visitors check a window + see the price breakdown (no customer data). Apply with `npx supabase db push --remote`.
+- Pages: `/{th|en}` (search form, featured cars, why us, process, contact), `/cars` (live availability search by date/time/category), `/cars/[id]` (gallery, specs, TH/EN description, availability calendar, quote), `/about`, `/faq`, `/contact`, `/terms`, `/privacy`, `/sitemap.xml`, `/robots.txt`.
+- The calendar shows only colours (available / pending / unavailable / maintenance / partly available). Days are computed in Asia/Bangkok. Customers are never named.
+- The quote panel does **not** create bookings yet (Phase 6). Signed-out visitors get a "Sign in to book" link that returns them to the same car and dates.
+- Car photos use `public/images/placeholders/car.svg` until images are uploaded (Phase 5, Supabase Storage bucket `car-images`).
+- Contact details come from `website_settings` key `contact` (public). Dev seed adds sample values; in production they will be editable in the back office (Phase 10). Until set, the contact page says so.
+- Terms/Privacy text is a **generic draft** — have it reviewed for your business and PDPA before go-live.
+- Not built (no data source yet): customer reviews, promotions/banners, "popular cars" (needs booking statistics). They are in the original brief and are scheduled with Phase 8/10.
+- Smoke tests: `tests/support/fake-postgrest.mjs` (tiny PostgREST stand-in) + `tests/support/smoke-customer-pages.py` run against `next start` (see header of each file). They are local aids, not a replacement for Playwright (Phase 11).

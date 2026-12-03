@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+/* HAUP CAR design tokens (shared by customer site and /admin) */
+@theme {
+  --color-brand-primary: #173b67;
+  --color-brand-navy: #10243e;
+  --color-brand-secondary: #3778bb;
+  --color-brand-light: #eaf3fc;
+  --color-surface: #ffffff;
+  --color-canvas: #f7f9fc;
+  --color-ink: #202c3b;
+  --color-success: #16a36a;
+  --color-warning: #e9a23b;
+  --color-danger: #dc4545;
+
+  --radius-card: 1rem;
+  --shadow-soft: 0 1px 2px rgb(16 36 62 / 0.04), 0 8px 24px rgb(16 36 62 / 0.06);
+  --font-sans: var(--font-noto-thai), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+html { background: var(--color-canvas); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--color-brand-secondary); outline-offset: 2px; }
