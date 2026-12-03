@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { asLocale } from '@/lib/car-format';
 import { getContactInfo } from '@/services/content.service';
+import { ContactForm } from '@/components/forms/contact-form';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,6 +38,10 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
           ))}
         </ul>
       )}
+      <section className="mt-10 rounded-card bg-surface p-6 shadow-soft sm:p-8">
+  <h2 className="mb-4 text-xl font-bold text-brand-primary">{t('form.title')}</h2>
+  <ContactForm locale={locale} />
+</section>
     </main>
   );
 }

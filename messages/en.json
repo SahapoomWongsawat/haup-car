@@ -399,7 +399,25 @@
       "line": "LINE",
       "address": "Address",
       "hours": "Opening hours",
-      "empty": "Contact details will appear here once the business sets them in the back office."
+      "empty": "Contact details will appear here once the business sets them in the back office.",
+      "form": {
+  "title": "Send us a message",
+  "name": "Name",
+  "email": "Email",
+  "phone": "Phone (optional)",
+  "message": "Message",
+  "submit": "Send message",
+  "sending": "Sending...",
+  "success": "Message sent. We'll get back to you soon.",
+  "errors": {
+    "required": "This field is required",
+    "invalid": "Invalid format",
+    "short": "Message is too short (min 10 characters)",
+    "long": "Too long",
+    "rate": "Too many messages. Please try again later.",
+    "generic": "Could not send. Please try again."
+  }
+}
     },
     "about": {
       "title": "About HAUP CAR",
