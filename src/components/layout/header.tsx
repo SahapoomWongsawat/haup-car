@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Logo } from './logo';
 import { LocaleSwitcher } from './locale-switcher';
 import { DesktopNav, MobileNav, type NavItem } from './nav-links';
+import { NotificationBell } from './notification-bell';
 import { MobileAuthLinks, UserMenu } from './user-menu';
 
 const NAV = [
@@ -19,6 +20,7 @@ export async function Header({ locale }: { locale: string }) {
         <DesktopNav items={items} label={t('mainMenu')} />
         <div className="flex items-center gap-2 sm:gap-3">
           <LocaleSwitcher />
+          <NotificationBell locale={locale} />
           <UserMenu locale={locale} />
           <MobileNav items={items} label={t('menu')} menuLabel={t('menu')} closeLabel={t('menu')}>
             <MobileAuthLinks locale={locale} />

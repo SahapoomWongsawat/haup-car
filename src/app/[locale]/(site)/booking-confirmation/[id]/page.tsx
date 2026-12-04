@@ -92,7 +92,10 @@ export default async function BookingConfirmationPage({ params }: Props) {
         </ul>
       </section>
 
-      <Link href="/cars" className={buttonVariants({ variant: 'outline' })}>{t('backToCars')}</Link>
+      <div className="flex flex-wrap gap-3">
+        <Link href={`/bookings/${booking.id}`} className={buttonVariants()}>{t('viewMyBooking')}</Link>
+        <Link href="/cars" className={buttonVariants({ variant: 'outline' })}>{t('backToCars')}</Link>
+      </div>
     </main>
   );
 }

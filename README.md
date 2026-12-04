@@ -11,7 +11,8 @@ Next.js 16 (App Router) · TypeScript strict · Tailwind 4 · next-intl (TH/EN) 
 | 4 Customer frontend (home, popular/featured cars, car list/search, car detail + availability calendar + price quote, real contact settings, About/FAQ/Contact/Terms/Privacy, sitemap/robots) | Done — unit/build tested + smoke-tested against a fake REST backend; live Supabase smoke remains pending |
 | 5 Car management | Implemented — localized Admin list/create/edit/archive, category management, Storage photo upload/order/primary/delete, RLS and audit migration applied; authenticated staff workflow still needs a browser check |
 | 6 Booking system (booking review + create, conflict prevention, confirmation) | Done — DB rules tested on real PostgreSQL 16 incl. 12-session race; UI unit/build/smoke tested; **signed-in browser flow not yet exercised against a live Supabase project** (see Phase 6 notes) |
-| 7+ Customer dashboard (My Bookings), admin booking/payment UI, email, e2e, deploy | Not started |
+| 7 Customer dashboard (My Bookings, Booking Detail + self-cancel, Notifications + unread bell, profile already from Phase 3) | Done — DB rules tested on real PostgreSQL 16, unit/build tested, signed-in pages smoke-tested against a fake backend; **not yet exercised against a live Supabase project / real browser** (see Phase 7 notes) |
+| 8+ Admin booking/payment UI, email, e2e, deploy | Not started |
 
 ## Quick start
 ```bash
@@ -28,7 +29,7 @@ Production: run migrations only (`supabase db push`); never `seed.sql`.
 | Command | What it proves |
 |---|---|
 | `npm run typecheck` / `npm run lint` | strict TS, ESLint (localStorage/sessionStorage banned) |
-| `npm test` | 64 unit tests (i18n parity, DB↔TS permission/error/enum sync, validation, TZ, open-redirect) |
+| `npm test` | 85 unit tests (i18n parity, DB↔TS permission/error/enum/notification-type sync, validation, TZ, open-redirect, cancel-window + balance maths) |
 | `npm run test:db` | applies migrations to a scratch Postgres and runs `supabase/tests/*` incl. 12-session concurrent booking race (needs local PostgreSQL; edit `PSQL` in `run_tests.sh` for your setup) |
 | `npm run build` | production build |
 
@@ -100,3 +101,22 @@ buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup ·
 - Notification emails are queued in `notification_logs` but not delivered until Phase 10.
 - The review page shows an estimate; the final price is computed by the database at submit time and shown on the confirmation page.
 - `prettier --check` does not pass repo-wide at the moment (pre-existing); run `npm run format` in a dedicated commit rather than mixed with feature work.
+
+## Phase 7 notes
+
+- **Pages** (all `force-dynamic`, `noindex`, sign-in required by both `src/proxy.ts` and the page): `/{th|en}/bookings` (status filter + pagination, 10/page), `/bookings/[id]` (car, period, price, deposit/paid/balance, payments, status history, self-cancel), `/notifications` (all/unread, mark one/all read, 20/page). Header bell shows the unread count; the user menu links to both. The confirmation page now links to the booking detail.
+- **Own data only, even for admins.** `bookings` RLS also lets anyone with `booking.view` read every booking, so every customer-area query filters `user_id = <caller>` explicitly (`customer-booking.service.ts`). Opening someone else's booking id returns 404 for everyone, admins included. `admin_note` is never selected.
+- **Self-cancel** calls the existing `cancel_booking` RPC (24 h window, history, admin alert, slot release all happen in the database). Because that RPC also lets *staff* cancel anyone's booking, the action first verifies ownership, so a staff user cannot use the customer page to cancel a customer's booking. The button is hidden outside the window (the number comes from new `customer_cancel_hours()`; customers still cannot read `system_settings`).
+- **Money** shown to the customer counts only *confirmed* payments (same rule as `recompute_payment_status`); pending slips are shown as "awaiting review". Internal `payment_history` and `booking_revisions` are never shown.
+- **Notifications** render from `notifications.types.*` in `messages/*.json` with the booking number from the payload; unknown types fall back to a generic message; only customer-facing types link to a booking (a unit test checks every type the DB can create is translated in TH and EN). Reminders (`pickup_reminder`, `return_reminder`) are translated but nothing creates them yet (Phase 10).
+- New migration `20261204200000_customer_dashboard.sql`: `customer_cancel_hours()`, `my_unread_notification_count()`, `mark_all_notifications_read()` (all `authenticated`-only). Apply with `npx supabase db push`.
+- Tests: `supabase/tests/07_customer_dashboard.sql` (isolation both ways, payments, notifications tamper/mark-read, cancel rules, slot release, window); `tests/unit/customer-dashboard.test.ts`; `tests/support/smoke-phase7.py` + `fake-phase7.mjs` (55 checks incl. an admin opening the customer pages and a staff user trying to cancel someone else's booking). The fake keeps state, so **restart it before every smoke run**: `node tests/support/fake-phase7.mjs 54398 &` then `next start -p 3114` with `NEXT_PUBLIC_SUPABASE_URL=http://localhost:54398`.
+
+## Limitations added in Phase 7
+
+- Not yet run against a real Supabase project or a real browser (same caveat as Phases 3-6). Do one manual pass: register -> verify -> book -> My bookings -> cancel.
+- Customers cannot upload a payment slip yet (the `submit_payment_slip` RPC and private bucket exist; the UI is Phase 9). They see payments recorded by the team.
+- No car photo on the booking cards yet. No realtime push: the bell updates on navigation/refresh.
+- In English, amounts print as `THB 2,800.00` (existing `formatTHB` behaviour), in Thai as `฿2,800.00`.
+- Customer-visible history shows the `reason` stored with each status change; staff should avoid putting internal remarks into approve/cancel reasons (use the internal admin note instead).
+- Rate limits on cancel/mark-read are in-memory per instance, like the other actions.

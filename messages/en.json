@@ -29,7 +29,9 @@
     "contact": "Contact",
     "terms": "Terms & Conditions",
     "privacy": "Privacy Policy",
-    "menu": "Menu"
+    "menu": "Menu",
+    "bookings": "My bookings",
+    "notifications": "Notifications"
   },
   "home": {
     "eyebrow": "Car rental service",
@@ -522,6 +524,7 @@
     "bookingStatus": "Booking status",
     "paymentStatus": "Payment status",
     "backToCars": "Browse cars",
+    "viewMyBooking": "View my booking",
     "carUnavailable": "This car is no longer available for the selected period. Please choose another time.",
     "verifyEmailFirst": "Verify your email address before booking. Check your inbox for the confirmation link.",
     "addPhoneFirst": "Add a phone number to your profile so our team can reach you about this booking.",
@@ -648,6 +651,134 @@
           "p": "You may request access, correction or deletion of your data by contacting us, as provided by data protection law."
         }
       ]
+    }
+  },
+  "myBookings": {
+    "title": "My bookings",
+    "subtitle": "Track booking status, payments and the history of changes.",
+    "filterLabel": "Filter by status",
+    "filterAll": "All",
+    "emptyTitle": "No bookings yet",
+    "emptyBody": "When you book a car, it will appear here.",
+    "emptyFilteredBody": "You have no bookings with this status.",
+    "browseCars": "Browse cars",
+    "viewDetail": "View details",
+    "bookedOn": "Booked on {date}",
+    "count": "{count} in total",
+    "backToList": "Back to my bookings",
+    "vehicle": "Vehicle",
+    "period": "Rental period",
+    "pickup": "Pick-up",
+    "return": "Return",
+    "rentalDays": "Duration",
+    "daysValue": "{count, plural, one {# day} other {# days}}",
+    "pricePerDay": "Price per day",
+    "money": "Amounts",
+    "total": "Total",
+    "deposit": "Deposit",
+    "paid": "Paid (confirmed)",
+    "refunded": "Refunded",
+    "balance": "Balance due",
+    "depositRemaining": "Deposit still due",
+    "awaitingReview": "{amount} awaiting review",
+    "refundPendingNote": "A refund is pending.",
+    "paymentsTitle": "Payments",
+    "noPayments": "No payments recorded yet.",
+    "paymentNote": "Payments are handled by our team. If you have transferred money, please let us know so it can be recorded.",
+    "kind": {
+      "payment": "Payment",
+      "refund": "Refund"
+    },
+    "method": {
+      "cash": "Cash",
+      "bank_transfer": "Bank transfer",
+      "promptpay": "PromptPay",
+      "other": "Other"
+    },
+    "review": {
+      "pending": "Pending review",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected"
+    },
+    "staffNote": "Note from our team: {note}",
+    "historyTitle": "Status history",
+    "historyCreated": "Booking request submitted",
+    "historyChanged": "Status changed to {status}",
+    "reason": "Reason: {reason}",
+    "yourNote": "Your note",
+    "rejectionReason": "Reason for rejection",
+    "cancellationReason": "Reason for cancellation",
+    "cancelTitle": "Cancel booking",
+    "cancelRule": "You can cancel yourself up to {hours} hours before pick-up.",
+    "cancelReasonLabel": "Reason (optional)",
+    "cancelButton": "Cancel this booking",
+    "cancelConfirm": "Cancel this booking? The time slot will immediately become available to other customers.",
+    "cancelWindowPassed": "The self-cancellation window has passed. Please contact our team to cancel.",
+    "contactUs": "Contact us",
+    "noticeCancelled": "Your booking has been cancelled."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Updates about your bookings and payments.",
+    "filterAll": "All",
+    "filterUnread": "Unread",
+    "markAllRead": "Mark all as read",
+    "markRead": "Mark as read",
+    "new": "New",
+    "view": "View booking",
+    "empty": "No notifications yet.",
+    "emptyUnread": "No unread notifications.",
+    "bell": "Notifications",
+    "bellUnread": "Notifications, {count} unread",
+    "types": {
+      "booking_created": {
+        "title": "Booking request received",
+        "body": "Booking {number} is awaiting review."
+      },
+      "booking_approved": {
+        "title": "Booking approved",
+        "body": "Booking {number} has been approved."
+      },
+      "booking_rejected": {
+        "title": "Booking not approved",
+        "body": "Booking {number} was not approved. See the details for the reason."
+      },
+      "booking_cancelled": {
+        "title": "Booking cancelled",
+        "body": "Booking {number} has been cancelled."
+      },
+      "booking_updated": {
+        "title": "Booking updated",
+        "body": "Booking {number} was changed. Please review the latest details."
+      },
+      "payment_updated": {
+        "title": "Payment update",
+        "body": "A payment was recorded for booking {number}."
+      },
+      "pickup_reminder": {
+        "title": "Pick-up reminder",
+        "body": "Pick-up for booking {number} is coming up."
+      },
+      "return_reminder": {
+        "title": "Return reminder",
+        "body": "Return for booking {number} is coming up."
+      },
+      "admin_new_booking": {
+        "title": "New booking",
+        "body": "Booking {number} is awaiting review."
+      },
+      "admin_booking_cancelled": {
+        "title": "Customer cancelled a booking",
+        "body": "Booking {number} was cancelled."
+      },
+      "admin_payment_submitted": {
+        "title": "Payment evidence submitted",
+        "body": "Booking {number} has a payment to review."
+      },
+      "unknown": {
+        "title": "Notification",
+        "body": "There is a new update on your account."
+      }
     }
   }
 }

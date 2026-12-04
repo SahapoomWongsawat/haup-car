@@ -15,10 +15,10 @@ function pageList(page: number, pages: number): (number | 'gap')[] {
   return out;
 }
 
-export async function Pagination({ locale, page, pages, query }: { locale: string; page: number; pages: number; query: Record<string, string> }) {
+export async function Pagination({ locale, page, pages, query, pathname = '/cars' }: { locale: string; page: number; pages: number; query: Record<string, string>; pathname?: '/cars' | '/bookings' | '/notifications' }) {
   if (pages <= 1) return null;
   const t = await getTranslations({ locale, namespace: 'cars' });
-  const href = (n: number) => ({ pathname: '/cars' as const, query: n > 1 ? { ...query, page: String(n) } : query });
+  const href = (n: number) => ({ pathname, query: n > 1 ? { ...query, page: String(n) } : query });
   const box = 'grid size-10 place-items-center rounded-xl border text-sm font-semibold transition-all duration-200';
   const idle = 'border-brand-primary/15 bg-white text-brand-primary hover:-translate-y-0.5 hover:border-brand-secondary/40 hover:bg-brand-light';
   return (

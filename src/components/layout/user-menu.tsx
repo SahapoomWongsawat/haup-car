@@ -22,6 +22,8 @@ export async function UserMenu({ locale }: { locale: string }) {
         <span className="hidden max-w-28 truncate sm:inline">{label}</span>
       </summary>
       <div className="absolute right-0 z-50 mt-2 w-56 origin-top-right animate-fade-in rounded-2xl border border-brand-primary/10 bg-white p-1.5 shadow-lift">
+        <Link href="/bookings" className="block rounded-lg px-3 py-2 text-sm hover:bg-brand-light">{t('bookings')}</Link>
+        <Link href="/notifications" className="block rounded-lg px-3 py-2 text-sm hover:bg-brand-light">{t('notifications')}</Link>
         <Link href="/profile" className="block rounded-lg px-3 py-2 text-sm hover:bg-brand-light">{t('profile')}</Link>
         {a.isStaffMember ? <Link href="/admin/dashboard" className="block rounded-lg px-3 py-2 text-sm hover:bg-brand-light">{t('admin')}</Link> : null}
         <form action={logoutAction}>
