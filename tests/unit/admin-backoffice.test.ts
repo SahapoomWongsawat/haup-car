@@ -113,3 +113,71 @@ describe('resolveDashboardRange (Bangkok days)', () => {
     expect(resolveDashboardRange({ range: 'custom', from: '2026-02-30', to: '2026-03-01' }, wed).key).toBe('month');
   });
 });
+
+import { calendarQueryString, eventMatchesFilter, layoutEvent, parseCalendarFilters, resolveCalendarRange, type CalendarEvent } from '../../src/lib/calendar-range';
+
+describe('resolveCalendarRange', () => {
+  const now = Date.parse('2026-12-02T10:00:00+07:00'); // Wednesday
+  it('month: whole month, navigation across year boundary', () => {
+    const r = resolveCalendarRange({ view: 'month', date: '2026-12-15' }, now);
+    expect(r).toMatchObject({ view: 'month', fromDate: '2026-12-01', toDate: '2027-01-01', prev: '2026-11-01', next: '2027-01-01', today: '2026-12-02' });
+    expect(r.days).toHaveLength(31);
+    expect(r.from).toBe('2026-11-30T17:00:00.000Z');
+    expect(r.to).toBe('2026-12-31T17:00:00.000Z');
+    expect(resolveCalendarRange({ view: 'month', date: '2026-01-31' }, now).prev).toBe('2025-12-01');
+    expect(resolveCalendarRange({ view: 'month', date: '2027-02-10' }, now).days).toHaveLength(28);
+  });
+  it('week starts Monday (Sunday belongs to the previous Monday)', () => {
+    expect(resolveCalendarRange({ view: 'week', date: '2026-12-02' }, now)).toMatchObject({ fromDate: '2026-11-30', toDate: '2026-12-07', prev: '2026-11-25', next: '2026-12-09' });
+    expect(resolveCalendarRange({ view: 'week', date: '2026-12-06' }, now).fromDate).toBe('2026-11-30');
+    expect(resolveCalendarRange({ view: 'week', date: '2026-12-07' }, now).fromDate).toBe('2026-12-07');
+  });
+  it('day', () => {
+    expect(resolveCalendarRange({ view: 'day', date: '2026-12-02' }, now)).toMatchObject({ fromDate: '2026-12-02', toDate: '2026-12-03', prev: '2026-12-01', next: '2026-12-03', days: ['2026-12-02'] });
+  });
+  it('falls back to month/today on garbage', () => {
+    expect(resolveCalendarRange({ view: 'decade', date: '31/12/2026' }, now)).toMatchObject({ view: 'month', anchor: '2026-12-02' });
+    expect(resolveCalendarRange({ date: '2026-02-30' }, now).anchor).toBe('2026-12-02');
+    expect(resolveCalendarRange({ date: '9999-01-01' }, now).anchor).toBe('2026-12-02');
+  });
+});
+
+describe('layoutEvent', () => {
+  const ws = '2026-12-01T00:00:00.000Z', we = '2026-12-11T00:00:00.000Z'; // 10 days
+  it('places and sizes in percent', () => {
+    expect(layoutEvent('2026-12-03T00:00:00.000Z', '2026-12-06T00:00:00.000Z', ws, we)).toEqual({ left: 20, width: 30, clippedStart: false, clippedEnd: false });
+  });
+  it('clips to the window and reports it', () => {
+    expect(layoutEvent('2026-11-25T00:00:00.000Z', '2026-12-03T00:00:00.000Z', ws, we)).toEqual({ left: 0, width: 20, clippedStart: true, clippedEnd: false });
+    expect(layoutEvent('2026-12-09T00:00:00.000Z', '2026-12-20T00:00:00.000Z', ws, we)).toEqual({ left: 80, width: 20, clippedStart: false, clippedEnd: true });
+  });
+  it('ignores events outside the window, touching it, or malformed', () => {
+    expect(layoutEvent('2026-11-20T00:00:00.000Z', '2026-12-01T00:00:00.000Z', ws, we)).toBeNull();
+    expect(layoutEvent('2026-12-11T00:00:00.000Z', '2026-12-12T00:00:00.000Z', ws, we)).toBeNull();
+    expect(layoutEvent('2026-12-05T00:00:00.000Z', '2026-12-05T00:00:00.000Z', ws, we)).toBeNull();
+    expect(layoutEvent('nope', 'nope', ws, we)).toBeNull();
+  });
+});
+
+describe('calendar filters', () => {
+  const UUID = '3f2b8c1e-9a4d-4b7e-8c21-5d6e7f8a9b0c';
+  const ev = (kind: CalendarEvent['kind']): CalendarEvent => ({ key: 'k', carId: 'c', kind, bookingId: null, bookingNumber: null, customerName: null, startAt: '', endAt: '', note: null });
+  it('parses safely', () => {
+    expect(parseCalendarFilters({})).toEqual({ car: undefined, category: undefined, status: 'all', event: undefined });
+    expect(parseCalendarFilters({ car: UUID, category: 'x', status: 'approved', event: "' or 1=1" })).toEqual({ car: UUID, category: undefined, status: 'approved', event: undefined });
+    expect(parseCalendarFilters({ status: 'weird' }).status).toBe('all');
+  });
+  it('status filter: all hides cancelled; cancelled shows only cancelled', () => {
+    expect((['pending', 'approved', 'maintenance', 'cancelled'] as const).map((k) => eventMatchesFilter(ev(k), 'all'))).toEqual([true, true, true, false]);
+    expect((['pending', 'approved', 'maintenance', 'cancelled'] as const).map((k) => eventMatchesFilter(ev(k), 'cancelled'))).toEqual([false, false, false, true]);
+    expect(eventMatchesFilter(ev('maintenance'), 'maintenance')).toBe(true);
+  });
+  it('query string keeps filters, can clear the selected event, and is parse-stable', () => {
+    const r = resolveCalendarRange({ view: 'week', date: '2026-12-02' }, Date.now());
+    const f = parseCalendarFilters({ car: UUID, status: 'pending', event: UUID });
+    const qs = calendarQueryString(r, f);
+    expect(qs).toContain(`car=${UUID}`); expect(qs).toContain('status=pending'); expect(qs).toContain(`event=${UUID}`);
+    expect(calendarQueryString(r, f, { event: null })).not.toContain('event=');
+    expect(calendarQueryString(r, f, { view: 'day', date: '2026-12-03' })).toContain('view=day&date=2026-12-03');
+  });
+});

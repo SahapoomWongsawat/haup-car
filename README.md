@@ -12,7 +12,8 @@ Next.js 16 (App Router) · TypeScript strict · Tailwind 4 · next-intl (TH/EN) 
 | 5 Car management | Implemented — localized Admin list/create/edit/archive, category management, Storage photo upload/order/primary/delete, RLS and audit migration applied; authenticated staff workflow still needs a browser check |
 | 6 Booking system (booking review + create, conflict prevention, confirmation) | Done — DB rules tested on real PostgreSQL 16 incl. 12-session race; UI unit/build/smoke tested; **signed-in browser flow not yet exercised against a live Supabase project** (see Phase 6 notes) |
 | 7 Customer dashboard (My Bookings, Booking Detail + self-cancel, Notifications + unread bell, profile already from Phase 3) | Done — DB rules tested on real PostgreSQL 16, unit/build tested, signed-in pages smoke-tested against a fake backend; **not yet exercised against a live Supabase project / real browser** (see Phase 7 notes) |
-| 8+ Admin booking/payment UI, email, e2e, deploy | Not started |
+| 8 Admin back office: Dashboard, Booking management (+approve/reject/cancel/edit/complete, print receipt, CSV), Customers, Calendar (+move booking) | Done — SQL rules tested on real PostgreSQL 16, unit/build tested, pages + forms smoke-tested against a fake backend; **not yet exercised against a live Supabase project / real browser** (see Phase 8 notes) |
+| 9+ Payment recording UI, maintenance UI, email, reports, e2e, deploy | Not started |
 
 ## Quick start
 ```bash
@@ -29,7 +30,7 @@ Production: run migrations only (`supabase db push`); never `seed.sql`.
 | Command | What it proves |
 |---|---|
 | `npm run typecheck` / `npm run lint` | strict TS, ESLint (localStorage/sessionStorage banned) |
-| `npm test` | 85 unit tests (i18n parity, DB↔TS permission/error/enum/notification-type sync, validation, TZ, open-redirect, cancel-window + balance maths) |
+| `npm test` | 113 unit tests (i18n parity, DB↔TS permission/error/enum/notification-type sync, validation, TZ, open-redirect, cancel-window + balance maths) |
 | `npm run test:db` | applies migrations to a scratch Postgres and runs `supabase/tests/*` incl. 12-session concurrent booking race (needs local PostgreSQL; edit `PSQL` in `run_tests.sh` for your setup) |
 | `npm run build` | production build |
 
@@ -120,3 +121,22 @@ buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup ·
 - In English, amounts print as `THB 2,800.00` (existing `formatTHB` behaviour), in Thai as `฿2,800.00`.
 - Customer-visible history shows the `reason` stored with each status change; staff should avoid putting internal remarks into approve/cancel reasons (use the internal admin note instead).
 - Rate limits on cancel/mark-read are in-memory per instance, like the other actions.
+
+## Phase 8 notes
+
+- **Pages** (all `force-dynamic`; each re-checks its permission, the SQL functions check it again): `/admin/dashboard`, `/admin/bookings` (+`/[id]`, `/[id]/receipt`, `/export`), `/admin/customers` (+`/[id]`), `/admin/calendar`. Side menu shows only what the role may open.
+- **Reads go through SECURITY DEFINER RPCs** (`supabase/migrations/20261205000000_admin_dashboard.sql`): `admin_list_bookings` (search/filter/sort/paginate, sort column whitelisted, LIKE wildcards escaped), `admin_booking_detail`, `admin_booking_timeline` (who did what, before/after of edits), `admin_list_customers`, `admin_update_customer`, `admin_dashboard`. Apply with `npx supabase db push`.
+- **Writes reuse the Phase 2 functions** (`approve_booking`, `reject_booking`, `cancel_booking`, `update_booking`, `complete_booking`): row lock, status rules, conflict re-check, history, audit log and customer notification all happen in one transaction. Reject/cancel/edit require a reason. Editing or moving a booking re-checks availability and refuses a clash.
+- **Dashboard money definitions** (kept separate): *received* = confirmed payments minus confirmed refunds paid in the period; *booked* = total of approved/completed bookings created in the period; *outstanding* = unpaid part of all approved/completed bookings. Without `payment.view` every money figure is `null` in SQL (not just hidden in the UI), and customer lists hide `total_paid`. Utilization = rented hours / (active cars x period hours). Periods are Bangkok days, weeks start Monday, max 366 days; more than 62 days switches the series to months.
+- **Calendar**: server-rendered resource timeline (day/week/month; filters car/category/status). Bars include the turnaround buffer. Cancelled bookings are shown only when the "Cancelled" filter is chosen (they hold no block). "Move" in the side panel calls `update_booking` with the same car, a recalculated total and a customer notification.
+- **CSV export** is permission-checked in the route and in SQL, capped at 5,000 rows, UTF-8 with BOM (Excel), and neutralises spreadsheet formulas (`=`, `+`, `-`, `@`, tab, CR get a leading apostrophe).
+- **Receipt**: `/admin/bookings/[id]/receipt` prints cleanly (admin header/sidebar are `print:hidden`). A PDF is "Print -> Save as PDF"; there is no server-side PDF yet.
+- Tests: `supabase/tests/08_admin_dashboard.sql` (permissions, filters, hostile search text, paging, timeline attribution, customer edit + audit, dashboard figures vs direct queries, money gating; mutation-checked), `tests/unit/admin-backoffice.test.ts`, and `tests/support/smoke-phase8.py` + `fake-phase8.mjs` (108 checks: every page for admin/staff/staff-without-payment/customer/signed-out, all booking actions incl. conflicts, CSV, customer edit, dashboard ranges, calendar filters and move). The fake keeps state: **restart it before every smoke run**.
+
+## Limitations added in Phase 8
+
+- Not yet run against a real Supabase project or browser. Do one manual pass as admin: approve -> edit into a clashing slot (should be refused) -> cancel -> export CSV in Excel.
+- Payment recording/review/refund screens are still Phase 9; the booking page only shows recorded payments. Maintenance screens (Phase 10) are not built, so the calendar shows maintenance but cannot create it.
+- Staff cannot clear an internal note from the edit form (the SQL keeps the old value when the new one is empty).
+- Dashboard charts are dependency-free SVG bars (no zoom/tooltip beyond the browser title). Calendar bars are links, not drag-and-drop.
+- Customers' `email` is shown to anyone with `booking.view`/`customer.view` (needed to contact them); restrict by removing those permissions per user if needed.

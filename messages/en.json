@@ -947,5 +947,107 @@
     "save": "Save changes",
     "saveConfirm": "Save changes to this customer?",
     "ok": "Customer details saved."
+  },
+  "adminDashboard": {
+    "title": "Business overview",
+    "subtitle": "Live database figures for the selected period (Thailand time).",
+    "range": {
+      "today": "Today",
+      "week": "This week",
+      "month": "This month",
+      "year": "This year",
+      "custom": "Custom"
+    },
+    "from": "From",
+    "to": "To",
+    "apply": "Show",
+    "period": "Period: {from} – {to}",
+    "cars": {
+      "total": "Total cars",
+      "available": "Available now",
+      "unavailable": "Unavailable now"
+    },
+    "bookings": {
+      "total": "Bookings in period",
+      "pending": "Pending",
+      "approved": "Approved",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected",
+      "completed": "Completed"
+    },
+    "pendingAll": "Pending right now (all dates)",
+    "reviewPending": "Review",
+    "customers": {
+      "total": "Total customers",
+      "new": "New in period"
+    },
+    "utilization": "Fleet utilization",
+    "utilizationHelp": "Rented hours ÷ all hours of cars that are open for rent.",
+    "money": {
+      "received": "Cash received",
+      "receivedHelp": "Confirmed payments minus refunds received in the period.",
+      "booked": "Booked value",
+      "bookedHelp": "Total of approved/completed bookings created in the period (not necessarily paid).",
+      "outstanding": "Outstanding",
+      "outstandingHelp": "Still to collect on all approved/completed bookings.",
+      "hidden": "You do not have permission to view financial figures."
+    },
+    "charts": {
+      "revenue": "Revenue",
+      "revenueDay": "Daily revenue",
+      "revenueMonth": "Monthly revenue",
+      "bookings": "Bookings created",
+      "popularTypes": "Popular car types",
+      "topCars": "Most rented cars",
+      "empty": "No data in this period yet.",
+      "times": "{count} bookings"
+    },
+    "quick": "Shortcuts",
+    "permissionsTitle": "Your permissions"
+  },
+  "adminCalendar": {
+    "title": "Fleet calendar",
+    "subtitle": "Every car in one place. Click an item for details or to move it.",
+    "view": {
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "prev": "Previous",
+    "next": "Next",
+    "today": "Today",
+    "carLabel": "Car",
+    "categoryLabel": "Category",
+    "statusLabel": "Status",
+    "allCars": "All cars",
+    "allCategories": "All categories",
+    "apply": "Filter",
+    "status": {
+      "all": "Holding the calendar",
+      "pending": "Pending",
+      "approved": "Approved",
+      "maintenance": "Maintenance",
+      "cancelled": "Cancelled"
+    },
+    "legend": "Legend",
+    "legendNote": "Bars include the turnaround buffer between rentals.",
+    "colCar": "Car",
+    "noCars": "No cars match these filters.",
+    "empty": "Nothing scheduled in this period.",
+    "maintenance": "Maintenance",
+    "panelTitle": "Booking details",
+    "customer": "Customer",
+    "period": "Rental period",
+    "open": "Open booking",
+    "closePanel": "Close",
+    "moveTitle": "Move booking",
+    "moveHelp": "Availability is re-checked before saving; a clash is refused and nothing changes. The total is recalculated for the new length and the customer is notified.",
+    "pickup": "Pick-up date and time",
+    "return": "Return date and time",
+    "reason": "Reason (required)",
+    "move": "Move",
+    "moveConfirm": "Move this booking? The customer will be notified.",
+    "notMovable": "This booking can no longer be moved.",
+    "ok": "Booking moved."
   }
 }
