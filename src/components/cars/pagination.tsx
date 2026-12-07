@@ -15,7 +15,7 @@ function pageList(page: number, pages: number): (number | 'gap')[] {
   return out;
 }
 
-export async function Pagination({ locale, page, pages, query, pathname = '/cars' }: { locale: string; page: number; pages: number; query: Record<string, string>; pathname?: '/cars' | '/bookings' | '/notifications' }) {
+export async function Pagination({ locale, page, pages, query, pathname = '/cars' }: { locale: string; page: number; pages: number; query: Record<string, string>; pathname?: '/cars' | '/bookings' | '/notifications' | '/admin/bookings' | '/admin/customers' }) {
   if (pages <= 1) return null;
   const t = await getTranslations({ locale, namespace: 'cars' });
   const href = (n: number) => ({ pathname, query: n > 1 ? { ...query, page: String(n) } : query });
