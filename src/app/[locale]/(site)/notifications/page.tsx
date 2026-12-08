@@ -5,6 +5,7 @@ import { markAllNotificationsReadAction, markNotificationReadAction } from '@/ac
 import { Pagination } from '@/components/cars/pagination';
 import { LoadError } from '@/components/layout/notice';
 import { PageHeading } from '@/components/layout/page-heading';
+import { AccountTabs } from '@/components/layout/account-tabs';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { requireUser } from '@/lib/auth/session';
@@ -37,7 +38,8 @@ export default async function NotificationsPage({ params, searchParams }: Props)
   const hasUnread = !!data?.items.some((n) => !n.read_at);
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <AccountTabs locale={locale} />
       <PageHeading title={t('title')} subtitle={t('subtitle')} />
 
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
