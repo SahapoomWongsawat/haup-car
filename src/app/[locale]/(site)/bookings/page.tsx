@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { CalendarClock, CarFront, ChevronRight, Inbox } from 'lucide-react';
 import { LoadError } from '@/components/layout/notice';
 import { PageHeading } from '@/components/layout/page-heading';
+import { AccountTabs } from '@/components/layout/account-tabs';
 import { Pagination } from '@/components/cars/pagination';
 import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
@@ -34,6 +35,7 @@ export default async function MyBookingsPage({ params, searchParams }: Props) {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <AccountTabs locale={locale} />
       <PageHeading title={t('title')} subtitle={t('subtitle')} />
 
       <nav aria-label={t('filterLabel')} className="mb-6 flex flex-wrap gap-2">

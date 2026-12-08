@@ -32,7 +32,8 @@
     "menu": "Menu",
     "bookings": "My bookings",
     "notifications": "Notifications",
-    "chat": "Live chat"
+    "chat": "Live chat",
+    "accountMenu": "Account menu"
   },
   "home": {
     "eyebrow": "Car rental service",
@@ -95,7 +96,11 @@
     "rights": "All rights reserved",
     "tagline": "Car rental made simple, with clear pricing",
     "links": "Links",
-    "legal": "Legal"
+    "legal": "Legal",
+    "rent": "Rent a car",
+    "support": "Support",
+    "contactTitle": "Contact us",
+    "account": "My account"
   },
   "notFound": {
     "title": "Page not found",
@@ -251,6 +256,7 @@
   },
   "admin": {
     "title": "Back office",
+    "groups": { "overview": "Overview", "rentals": "Rentals", "customers": "Customers", "fleet": "Fleet & maintenance", "system": "System" },
     "dashboard": "Dashboard",
     "cars": "Car management",
     "staff": "Staff & permissions",

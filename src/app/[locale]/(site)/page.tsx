@@ -9,7 +9,7 @@ import { SectionHeading, type TextItem } from '@/components/homepage/section-hea
 import { WhyChoose } from '@/components/homepage/why-choose';
 import { LoadError } from '@/components/layout/notice';
 import { buttonVariants } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CarFront } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { HeroCar } from '@/components/homepage/hero-car';
 import { asLocale, categoryName } from '@/lib/car-format';
@@ -29,7 +29,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   setRequestLocale(locale);
   const l = asLocale(locale);
-  const [t, tc, tn] = await Promise.all([getTranslations('home'), getTranslations('common'), getTranslations('nav')]);
+  const [t, tc, tn, tcars] = await Promise.all([getTranslations('home'), getTranslations('common'), getTranslations('nav'), getTranslations('cars')]);
   const state = parseSearch({}, nowMs());
 
   const [cats, cars, popular, promos, reviews, contact] = await Promise.all([
@@ -75,7 +75,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <SearchForm locale={locale} state={state} categories={cats.value} />
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20">
+      {cats.value.length > 0 ? (
+        <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 sm:pt-16" aria-label={tcars('categoryLabel')}>
+          <h2 className="mb-4 text-lg font-bold text-brand-navy sm:text-xl">{tcars('categoryLabel')}</h2>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {cats.value.slice(0, 6).map((c) => (
+              <li key={c.id}>
+                <Link href={{ pathname: '/cars', query: { category: c.slug } }} className="group flex items-center gap-3 rounded-2xl border border-brand-primary/10 bg-surface px-4 py-3.5 shadow-soft transition-colors hover:border-brand-secondary/40 hover:bg-brand-light">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-light text-brand-secondary transition-colors group-hover:bg-white"><CarFront className="size-5" aria-hidden /></span>
+                  <span className="min-w-0 truncate text-sm font-semibold text-brand-primary">{categoryName(c, l)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16">
         <SectionHeading title={t('featuredTitle')} subtitle={t('featuredSubtitle')} />
         {cars.failed ? <LoadError locale={locale} /> : cars.value.length === 0 ? (
           <p className="rounded-card border border-dashed border-brand-primary/20 bg-surface p-10 text-center text-ink/70">{t('featuredEmpty')}</p>

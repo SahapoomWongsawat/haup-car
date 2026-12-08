@@ -3,7 +3,7 @@ import { LiveRefresh } from '@/components/live/live-refresh';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { SearchX } from 'lucide-react';
 import { CarCard } from '@/components/cars/car-card';
-import { ListingFilters } from '@/components/cars/listing-filters';
+import { CategoryChips, FilterPanel } from '@/components/cars/listing-filters';
 import { Pagination } from '@/components/cars/pagination';
 import { SearchForm } from '@/components/cars/search-form';
 import { Banner } from '@/components/forms/field';
@@ -57,11 +57,13 @@ export default async function CarsPage({ params, searchParams }: { params: Promi
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
       <LiveRefresh name="cars-list" pollMs={30000} />
       <PageHeading title={t('title')} subtitle={t('subtitle')} />
-      <div className="space-y-6">
-        <SearchForm locale={locale} state={state} categories={cats.value} />
-        <ListingFilters locale={locale} state={state} categories={cats.value} activeCount={activeCount} />
-      </div>
-      <div className="mt-8">
+      <SearchForm locale={locale} state={state} categories={cats.value} compact />
+      <div className="mt-6 grid gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <aside className="lg:sticky lg:top-24">
+        <FilterPanel locale={locale} state={state} activeCount={activeCount} />
+      </aside>
+      <div className="min-w-0 space-y-5">
+        <CategoryChips locale={locale} state={state} categories={cats.value} />
         {state.error ? (
           <div className="mb-4">
             <Banner kind="error">{ts('invalidPeriod')}</Banner>
@@ -80,7 +82,7 @@ export default async function CarsPage({ params, searchParams }: { params: Promi
                 <Link href="/cars" className={`${buttonVariants({ variant: 'outline' })} mt-5`}>{t('clear')}</Link>
               </div>
             ) : (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 {cars.map((c, i) => (
                   <div key={c.id} className="enter" style={{ '--i': Math.min(i, 8) } as React.CSSProperties}>
                     <CarCard car={c} locale={locale} imageUrl={images.value[c.id]} category={categoryName(catById.get(c.category_id), l)} query={query} />
@@ -91,6 +93,7 @@ export default async function CarsPage({ params, searchParams }: { params: Promi
             <Pagination locale={locale} page={Math.min(state.page, pages)} pages={pages} query={listingQuery(state)} />
           </>
         )}
+      </div>
       </div>
     </main>
   );
