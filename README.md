@@ -14,8 +14,8 @@ Next.js 16 (App Router) · TypeScript strict · Tailwind 4 · next-intl (TH/EN) 
 | 7 Customer dashboard (My Bookings, Booking Detail + self-cancel, Notifications + unread bell, profile already from Phase 3) | Done — DB rules tested on real PostgreSQL 16, unit/build tested, signed-in pages smoke-tested against a fake backend; **not yet exercised against a live Supabase project / real browser** (see Phase 7 notes) |
 | 8 Admin back office: Dashboard, Booking management (+approve/reject/cancel/edit/complete, print receipt, CSV), Customers, Calendar (+move booking) | Done — SQL rules tested on real PostgreSQL 16, unit/build tested, pages + forms smoke-tested against a fake backend; **not yet exercised against a live Supabase project / real browser** (see Phase 8 notes) |
 | 9 Payment recording/review/refund UI | Implemented — customer slip upload, admin review, staff payment records, audited amendments and refunds; live workflow check pending |
-| 10 Maintenance UI, email delivery, audit/reporting | Partial — maintenance scheduling UI added; email delivery and reporting remain |
-| 11 Live Chat (Realtime, assignment, append-only evidence, staff attribution) | Not started |
+| 10 Maintenance UI, email delivery, audit/reporting | Implemented — maintenance scheduling, Resend outbox worker with bounded retries, admin email queue/retry, aggregate reports + CSV, and read-only audit log; production provider/cron configuration and live workflow verification pending |
+| 11 Live Chat (Realtime, assignment, append-only evidence, staff attribution) | Implemented — customer support threads, staff claim/close, immutable messages, sender attribution and permission-gated inbox; live Supabase verification pending |
 | 12 Full unit/integration/E2E and security verification | Partial — unit/DB/smoke suites exist; Playwright E2E and live-service flows remain |
 | 13 Production deployment and operations | Not started |
 
@@ -58,7 +58,7 @@ buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup ·
 - `admin_activity_logs.ip_address` is not filled by the DB (it would be the Next.js server IP); capture it in the Phase 3+ server layer if required.
 - Completing a booking early releases the slot immediately (no residual cleaning buffer).
 - `src/types/database.ts` not generated yet: run `npm run db:types` after `supabase start`.
-- Storage migration (0004) and `scripts/create-first-admin.ts` are **not executed** here (need a real Supabase project). Playwright e2e is not written yet (Phase 11).
+- Storage migration (0004) and `scripts/create-first-admin.ts` are **not executed** here (need a real Supabase project). Playwright e2e is not written yet (Phase 12).
 - Pricing rules table exists but is not applied yet (v1 = flat daily price).
 
 ## Phase 3: Supabase dashboard settings (required once)
@@ -89,7 +89,7 @@ buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup ·
 - Contact details come from `website_settings` key `contact` (public). Dev seed adds sample values; in production they will be editable in the back office (Phase 10). Until set, the contact page says so.
 - Terms/Privacy text is a **generic draft** — have it reviewed for your business and PDPA before go-live.
 - Customer reviews and promotions are served from public Supabase tables. Popular cars are ranked by approved/completed booking counts through a privacy-safe public RPC.
-- Smoke tests: `tests/support/fake-postgrest.mjs` (tiny PostgREST stand-in) + `tests/support/smoke-customer-pages.py` run against `next start` (see header of each file). They are local aids, not a replacement for Playwright (Phase 11).
+- Smoke tests: `tests/support/fake-postgrest.mjs` (tiny PostgREST stand-in) + `tests/support/smoke-customer-pages.py` run against `next start` (see header of each file). They are local aids, not a replacement for Playwright (Phase 12).
 
 ## Phase 6 notes
 
@@ -105,7 +105,7 @@ buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup ·
 
 - The signed-in flow has only been run against the fake backend above, not a real Supabase project or a real browser (register → verify email → book → confirmation). The real RPC rules are covered separately by the DB tests. Do one manual end-to-end pass on a hosted dev project before Phase 7.
 - Customers can't yet list or cancel their bookings, or see the confirmation again later except by its URL — that is Phase 7 (My Bookings).
-- Notification emails are queued in `notification_logs` but not delivered until Phase 10.
+- Notification emails are queued in `notification_logs`; delivery is provided by the Phase 10 outbox worker below.
 - The review page shows an estimate; the final price is computed by the database at submit time and shown on the confirmation page.
 - `prettier --check` does not pass repo-wide at the moment (pre-existing); run `npm run format` in a dedicated commit rather than mixed with feature work.
 
@@ -128,6 +128,14 @@ buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup ·
 - Customer-visible history shows the `reason` stored with each status change; staff should avoid putting internal remarks into approve/cancel reasons (use the internal admin note instead).
 - Rate limits on cancel/mark-read are in-memory per instance, like the other actions.
 
+## Phase 10 notes
+
+- Apply the two Phase 10 migrations with `npx supabase db push --remote`: `20261208000000_email_delivery_worker.sql` and `20261208000001_admin_reports.sql`. The email claim/finish RPCs are service-role-only; admin queue/retry and reports check `notification.manage` / `report.view` in SQL.
+- Email delivery uses Resend. Set `RESEND_API_KEY`, a verified-domain `EMAIL_FROM`, and a random `CRON_SECRET` (at least 32 characters) in the deployment environment. `vercel.json` schedules `/api/cron/email-outbox` every five minutes; the route checks `Authorization: Bearer <CRON_SECRET>`. For other hosts, call this route on the same schedule with that header. Without provider credentials, emails stay queued and the worker returns an unavailable response.
+- The worker claims at most 20 messages per run, uses provider idempotency keys and a 15-minute lease, and retries with exponential backoff up to 8 attempts. Admins with `notification.manage` can inspect delivery errors and retry a failed message. The admin page does not expose email bodies or identity documents.
+- Reports are aggregate-only. Booking/customer counts and top cars are available to `report.view`; payment totals are returned only when the caller also has `payment.view`. CSV export uses the same permission-checked report RPC. Audit history is read-only and requires `audit.view`.
+- Phase 10 code is implemented, but the migration still must be applied to the hosted Supabase project, Resend/domain/cron values configured, and a real email delivery plus admin retry checked before production sign-off.
+
 ## Phase 8 notes
 
 - **Pages** (all `force-dynamic`; each re-checks its permission, the SQL functions check it again): `/admin/dashboard`, `/admin/bookings` (+`/[id]`, `/[id]/receipt`, `/export`), `/admin/customers` (+`/[id]`), `/admin/calendar`. Side menu shows only what the role may open.
@@ -142,7 +150,7 @@ buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup ·
 ## Limitations added in Phase 8
 
 - Not yet run against a real Supabase project or browser. Do one manual pass as admin: approve -> edit into a clashing slot (should be refused) -> cancel -> export CSV in Excel.
-- Maintenance scheduling is available at `/{locale}/admin/maintenance` to staff with `maintenance.manage`; it blocks booking dates in the existing database availability rules and the public car calendar lists the maintenance date/time range. Email delivery and reporting remain for Phase 10.
+- Maintenance scheduling is available at `/{locale}/admin/maintenance` to staff with `maintenance.manage`; it blocks booking dates in the existing database availability rules and the public car calendar lists the maintenance date/time range. Phase 10 email delivery and reports are implemented; see Phase 10 notes.
 - Staff cannot clear an internal note from the edit form (the SQL keeps the old value when the new one is empty).
 - Dashboard charts are dependency-free SVG bars (no zoom/tooltip beyond the browser title). Calendar bars are links, not drag-and-drop.
 - Customers' `email` is shown to anyone with `booking.view`/`customer.view` (needed to contact them); restrict by removing those permissions per user if needed.
@@ -165,3 +173,11 @@ buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup ·
 - Admin document review and customer detail pages show country and masked number; the review queue also shows consent time and version. The customer detail page shows uploaded document images/files to staff with `document.review`, with each access logged.
 - Customer type changes remain directly available from the profile before the first upload; an admin approval request workflow is not part of this phase.
 - The current migration uses the legacy `approved` status name for a verified document. Validation: `npm run typecheck`, translation JSON parsing, and `git diff --check` pass. A real Supabase migration run and the upload/profile/customer-detail/admin-review browser flow still need verification before production use.
+
+## Phase 11: Live Chat
+
+- Customer page: `/{locale}/chat` remains available directly. A floating mail button opens a compact live chat panel from customer-facing pages; chat is no longer in the main navigation. A customer can start one open conversation at a time, send messages, see the staff member's name and role, and read the latest closed conversation. Closing a conversation is staff-only; the customer can start another afterward.
+- Staff inbox: `/{locale}/admin/chat` remains available directly. The admin sidebar no longer has a chat tab; staff with `chat.manage` get a floating mail button that opens a list of separate customer rooms and lets them reply in the selected room. The full inbox retains filters for all rooms, unassigned rooms, rooms assigned to the current staff member, or closed rooms. Staff claim an unassigned conversation; row locking allows only one staff member to claim it. The assignee can reply and close it. Other permitted staff can inspect the transcript but cannot reply to a conversation assigned to someone else.
+- Supabase Realtime subscribes to message inserts and conversation updates. Chat messages are append-only and store sender user ID, role, display name, body, and timestamp. Assignment, opening, and closing are also written to the existing append-only admin audit log. Customer RLS is limited to their own conversations; chat staff can read the support inbox.
+- Apply the Phase 11 migrations `20261209000000_live_chat.sql`, `20261209000001_live_chat_queue_fix.sql`, and `20261209000002_chat_customer_send_guard.sql` with `npx supabase db push --remote` only after confirming the linked project is the intended dev/production target. The follow-up migrations fix ambiguous message ordering (Postgres `42702`) and keep customer message sending restricted to active customer accounts.
+- Validation so far: TypeScript type-check and TH/EN JSON parsing. A local/hosted Supabase migration run and signed-in browser pass (customer sends → staff claims → replies → customer receives in realtime → staff closes → customer starts a new thread) remain before production sign-off.

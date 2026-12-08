@@ -5,7 +5,7 @@ export const PERMISSIONS = [
   'customer.view', 'customer.edit', 'document.review',
   'payment.view', 'payment.record', 'payment.review', 'payment.refund',
   'maintenance.view', 'maintenance.manage', 'calendar.view',
-  'report.view', 'audit.view', 'notification.manage', 'content.manage',
+  'report.view', 'audit.view', 'notification.manage', 'chat.manage', 'content.manage',
   'staff.manage', 'settings.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
@@ -25,6 +25,7 @@ export const ADMIN_SECTION_PERMISSION = {
   pricing: 'pricing.manage',
   maintenance: 'maintenance.view',
   notifications: 'notification.manage',
+  chat: 'chat.manage',
   reports: 'report.view',
   logs: 'audit.view',
   content: 'content.manage',

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale } from 'next-intl';
 import { useTranslations } from 'next-intl';
@@ -16,21 +16,23 @@ export function DocumentUpload({ customerType, documents, userId }: { customerTy
   const [pending, start] = useTransition();
   const [message, setMessage] = useState<{ text: string; kind: 'success' | 'error' } | null>(null);
   const [selectedType, setSelectedType] = useState(customerType);
-  const [consentAccepted, setConsentAccepted] = useState(false);
-  const [showConsent, setShowConsent] = useState(false);
   const [consentRead, setConsentRead] = useState(false);
   const consentScroll = useRef<HTMLDivElement>(null);
   const consentStorageKey = `haup-document-consent:${userId}:identity-docs-2026-12-08-v1`;
-  useEffect(() => setSelectedType(customerType), [customerType]);
+  const subscribeConsent = useCallback((notify: () => void) => {
+    window.addEventListener('storage', notify);
+    window.addEventListener('haup-document-consent', notify);
+    return () => {
+      window.removeEventListener('storage', notify);
+      window.removeEventListener('haup-document-consent', notify);
+    };
+  }, []);
+  const getConsentSnapshot = useCallback(() => documents.length > 0 || window.localStorage.getItem(consentStorageKey) === 'accepted', [consentStorageKey, documents.length]);
+  const getConsentServerSnapshot = useCallback(() => documents.length > 0, [documents.length]);
+  const consentAccepted = useSyncExternalStore(subscribeConsent, getConsentSnapshot, getConsentServerSnapshot);
+  const showConsent = !consentAccepted;
   useEffect(() => {
-    const alreadyAccepted = documents.length > 0 || window.localStorage.getItem(consentStorageKey) === 'accepted';
-    if (alreadyAccepted) {
-      setConsentAccepted(true);
-      setShowConsent(false);
-      if (documents.length > 0) window.localStorage.setItem(consentStorageKey, 'accepted');
-    } else {
-      setShowConsent(true);
-    }
+    if (documents.length > 0) window.localStorage.setItem(consentStorageKey, 'accepted');
   }, [consentStorageKey, documents.length]);
   useEffect(() => {
     const element = consentScroll.current;
@@ -65,8 +67,7 @@ export function DocumentUpload({ customerType, documents, userId }: { customerTy
         <footer className="border-t border-brand-primary/10 px-6 py-4">
           <Button type="button" className="w-full" disabled={!consentRead} onClick={() => {
             window.localStorage.setItem(consentStorageKey, 'accepted');
-            setConsentAccepted(true);
-            setShowConsent(false);
+            window.dispatchEvent(new Event('haup-document-consent'));
           }}>{t('consentAccept')}</Button>
         </footer>
       </section>

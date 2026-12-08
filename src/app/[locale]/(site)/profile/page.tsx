@@ -29,7 +29,7 @@ export default async function ProfilePage({ params }: { params: Promise<{ locale
       <section className={section}><h2 className="mb-4 font-semibold">{t('info')}</h2>
         <ProfileForm defaults={{ firstName: p.first_name, lastName: p.last_name, phone: p.phone ?? '', locale: p.locale === 'en' ? 'en' : 'th' }} /></section>
       <section className={section}><h2 className="mb-4 font-semibold">{t('documents.title')}</h2>
-        {documentsError ? <Banner kind="error">{documentsError.code === '42703' ? t('documents.schemaPending') : t('documents.loadError', { code: documentsError.code ?? 'UNKNOWN' })}</Banner> : <DocumentUpload userId={user.id} customerType={p.customer_type === 'foreign' ? 'foreign' : 'thai'} documents={documents ?? []} />}</section>
+        {documentsError ? <Banner kind="error">{documentsError.code === '42703' ? t('documents.schemaPending') : t('documents.loadError', { code: documentsError.code ?? 'UNKNOWN' })}</Banner> : <DocumentUpload key={`${user.id}:${p.customer_type}`} userId={user.id} customerType={p.customer_type === 'foreign' ? 'foreign' : 'thai'} documents={documents ?? []} />}</section>
       <section className={section}><h2 className="mb-4 font-semibold">{t('emailSection')}</h2><EmailForm currentEmail={user.email ?? ''} /></section>
       <section className={section}><h2 className="mb-4 font-semibold">{t('passwordSection')}</h2><PasswordForm /></section>
     </main>

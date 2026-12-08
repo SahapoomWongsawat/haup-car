@@ -366,7 +366,7 @@ insert into permissions(key) values
  ('customer.view'),('customer.edit'),('document.review'),
  ('payment.view'),('payment.record'),('payment.review'),('payment.refund'),
  ('maintenance.view'),('maintenance.manage'),('calendar.view'),
- ('report.view'),('audit.view'),('notification.manage'),('content.manage'),
+ ('report.view'),('audit.view'),('notification.manage'),('chat.manage'),('content.manage'),
  ('staff.manage'),('settings.manage');
 
 -- super_admin gets everything (also hard-wired in has_permission)
@@ -378,7 +378,7 @@ insert into role_permissions(role_key, permission_key) values
  ('staff','car.view'),('staff','booking.view'),('staff','booking.handover'),
  ('staff','customer.view'),('staff','document.review'),
  ('staff','payment.view'),('staff','payment.record'),
- ('staff','maintenance.view'),('staff','calendar.view');
+ ('staff','maintenance.view'),('staff','calendar.view'),('staff','chat.manage');
 
 insert into system_settings(key,value,description) values
  ('booking.buffer_minutes','120','Default cleaning buffer between rentals (minutes)'),
