@@ -13,7 +13,13 @@ Next.js 16 (App Router) · TypeScript strict · Tailwind 4 · next-intl (TH/EN) 
 | 6 Booking system (booking review + create, conflict prevention, confirmation) | Done — DB rules tested on real PostgreSQL 16 incl. 12-session race; UI unit/build/smoke tested; **signed-in browser flow not yet exercised against a live Supabase project** (see Phase 6 notes) |
 | 7 Customer dashboard (My Bookings, Booking Detail + self-cancel, Notifications + unread bell, profile already from Phase 3) | Done — DB rules tested on real PostgreSQL 16, unit/build tested, signed-in pages smoke-tested against a fake backend; **not yet exercised against a live Supabase project / real browser** (see Phase 7 notes) |
 | 8 Admin back office: Dashboard, Booking management (+approve/reject/cancel/edit/complete, print receipt, CSV), Customers, Calendar (+move booking) | Done — SQL rules tested on real PostgreSQL 16, unit/build tested, pages + forms smoke-tested against a fake backend; **not yet exercised against a live Supabase project / real browser** (see Phase 8 notes) |
-| 9+ Payment recording UI, maintenance UI, email, reports, e2e, deploy | Not started |
+| 9 Payment recording/review/refund UI | Not started |
+| 10 Maintenance UI, email delivery, audit/reporting | Partial — maintenance scheduling UI added; email delivery and reporting remain |
+| 11 Live Chat (Realtime, assignment, append-only evidence, staff attribution) | Not started |
+| 12 Full unit/integration/E2E and security verification | Partial — unit/DB/smoke suites exist; Playwright E2E and live-service flows remain |
+| 13 Production deployment and operations | Not started |
+
+**Updated scope (2026-12-08):** LINE OA has been removed. Customer identity documents are uploaded from Profile and are mandatory to book (Thai: driving licence front + national ID front; foreign: driving licence front + passport information page). Pending review is allowed for booking, while staff approval requires verified documents. Live Chat must retain an auditable conversation and identify the staff member on every reply.
 
 ## Quick start
 ```bash
@@ -136,7 +142,19 @@ buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup ·
 ## Limitations added in Phase 8
 
 - Not yet run against a real Supabase project or browser. Do one manual pass as admin: approve -> edit into a clashing slot (should be refused) -> cancel -> export CSV in Excel.
-- Payment recording/review/refund screens are still Phase 9; the booking page only shows recorded payments. Maintenance screens (Phase 10) are not built, so the calendar shows maintenance but cannot create it.
+- Payment recording/review/refund screens are still Phase 9; the booking page only shows recorded payments. Maintenance scheduling is now available at `/{locale}/admin/maintenance` to staff with `maintenance.manage`; it blocks booking dates in the existing database availability rules and the public car calendar lists the maintenance date/time range. Email delivery and reporting remain for Phase 10.
 - Staff cannot clear an internal note from the edit form (the SQL keeps the old value when the new one is empty).
 - Dashboard charts are dependency-free SVG bars (no zoom/tooltip beyond the browser title). Calendar bars are links, not drag-and-drop.
 - Customers' `email` is shown to anyone with `booking.view`/`customer.view` (needed to contact them); restrict by removing those permissions per user if needed.
+
+## Added work: customer identity documents (implementation complete; deployment verification pending)
+
+- Added migrations `20261206000000_customer_documents.sql` through `20261206000007_document_consent_metadata.sql` for Thai/foreign customer type, passport document type, private upload metadata, required document checks, an approval gate, one-pending-upload-per-slot enforcement, locking verified documents, and a permission-checked review queue with customer identity details. Current requirement is front side only for all required documents.
+- Profile now offers identity document uploads with actual file-signature checks (JPEG/PNG/PDF), a 5 MB limit, expiry date, and status display. Files remain in the existing private `customer-documents` bucket.
+- `create_booking` checks all required sides and requires each document to remain valid through return time. Pending review is accepted; rejected/missing/expired documents are not. `approve_booking` requires verified documents.
+- Admin document review is available at `/{locale}/admin/documents` for `document.review` staff. Review decisions are permission-checked in the database, audited, and rejections create an in-app notification. Opening a document uses a 90-second signed private link and writes a document-access log.
+- Migration `20261206000007_document_consent_metadata.sql` records an immutable consent snapshot for each new upload, captures issuing country and a masked document number, and stores the full document number only as AES-256-GCM ciphertext. Existing documents are grandfathered from consent enforcement.
+- Set `DOCUMENT_ENCRYPTION_KEY` to a stable Base64-encoded 32-byte key in every server environment before accepting uploads. Generate one with `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`; keep a secure backup because losing it makes stored document numbers unreadable. Never commit the real key.
+- Admin document review and customer detail pages show country and masked number; the review queue also shows consent time and version. The customer detail page shows uploaded document images/files to staff with `document.review`, with each access logged.
+- Customer type changes remain directly available from the profile before the first upload; an admin approval request workflow is not part of this phase.
+- The current migration uses the legacy `approved` status name for a verified document. Validation: `npm run typecheck`, translation JSON parsing, and `git diff --check` pass. A real Supabase migration run and the upload/profile/customer-detail/admin-review browser flow still need verification before production use.

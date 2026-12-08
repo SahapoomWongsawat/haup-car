@@ -9,6 +9,7 @@ export const publicEnvSchema = z.object({
 
 export const serverEnvSchema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20),
+  DOCUMENT_ENCRYPTION_KEY: z.string().optional(),
 });
 
 export type PublicEnv = z.infer<typeof publicEnvSchema>;

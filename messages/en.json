@@ -142,6 +142,14 @@
     "ACCOUNT_DISABLED": "This account has been suspended",
     "EMAIL_NOT_VERIFIED": "Please verify your email before booking",
     "PROFILE_INCOMPLETE": "Please add your phone number to your profile before booking",
+    "DOCUMENTS_INCOMPLETE": "Upload all required identity documents in your profile before booking",
+    "DOCUMENTS_NOT_VERIFIED": "The customer's identity documents must be verified before approving this booking",
+    "CUSTOMER_TYPE_LOCKED": "Customer type cannot be changed after identity documents are uploaded. Contact an administrator to request a change.",
+    "DOCUMENT_ALREADY_PENDING": "This document is already waiting for review. Please wait for the review result before submitting another copy.",
+    "DOCUMENT_LOCKED_AFTER_VERIFICATION": "This document has been verified and locked. Contact an administrator if it needs to be replaced.",
+    "DOCUMENT_CONSENT_REQUIRED": "Please agree to the identity document notice before uploading.",
+    "DOCUMENT_ENCRYPTION_NOT_CONFIGURED": "Secure document number storage is not configured on the server. Contact the site administrator.",
+    "INVALID_DOCUMENT_METADATA": "Check the document number, expiry date and country of issue.",
     "BOOKING_CONFLICT": "These dates are no longer available. Please choose different dates or times.",
     "MAINTENANCE_CONFLICT": "This period overlaps another booking or maintenance",
     "INVALID_PERIOD": "The selected period is invalid",
@@ -219,6 +227,7 @@
   },
   "profile": {
     "title": "My profile",
+    "loadError": "We couldn't load your profile (database error: {code}). Check the Supabase migrations and make sure your account has a profile row.",
     "info": "Personal information",
     "language": "Preferred language",
     "save": "Save",
@@ -230,7 +239,8 @@
     "passwordSection": "Change password",
     "currentPassword": "Current password",
     "newPassword": "New password",
-    "passwordChanged": "Password changed successfully"
+    "passwordChanged": "Password changed successfully",
+    "documents": {"title":"Identity documents","gate":"Upload all required documents here before booking. Files are private and limited to 5 MB.","loadError":"Document status could not be loaded (database error: {code}). Upload is disabled until the status is available.","schemaPending":"The database is missing the identity-document update. Ask the site administrator to run npx supabase db push --remote; uploads stay disabled until document status can be read.","driving_license":"Driving licence","identity":"National ID card","passport":"Passport","front":"Front / information page","back":"Back","expiry":"Expiry date (required for booking)","documentNumber":"Document number","issuingCountry":"Country of issue (2-letter code)","consentTitle":"Identity document consent","consentScroll":"Read the notice to the end before choosing your documents.","consentAccept":"I have read and agree","consentText":"I consent to HAUP CAR collecting, using, and verifying my identity documents and related information to assess rental eligibility, prevent fraud, and administer the rental. Documents are stored privately and accessible only to authorized staff.","upload":"Upload","uploaded":"Uploaded for review.","failed":"Upload failed. Check the file and try again.","pending":"Pending review","alreadyPending":"This slot has already been submitted. Wait until staff finish reviewing it before uploading another copy.","approved":"Verified","verifiedLocked":"Verified. This document can no longer be changed or uploaded again.","rejected":"Rejected — upload a new copy","expired":"Expired","customerType":"Customer type","thai":"Thai citizen","foreign":"Foreign visitor","saveType":"Save type","typeSaved":"Customer type saved. It cannot be changed after uploading documents.","saveTypeBeforeUpload":"Save the customer type first to load its required document form.","typeLocked":"Customer type is locked after a document upload. Contact an administrator to request a change."}
   },
   "admin": {
     "title": "Back office",
@@ -243,7 +253,34 @@
     "soon": "Statistics and other menus will be enabled in the next stages.",
     "bookings": "Bookings",
     "calendar": "Calendar",
-    "customers": "Customers"
+    "maintenance": { "view": "View maintenance", "manage": "Manage maintenance" },
+    "customers": "Customers",
+    "documents": "Identity document review",
+    "issuingCountry": "Country of issue",
+    "maskedDocumentNumber": "Document number",
+    "consentedAt": "Consent recorded",
+    "consentVersion": "Consent version",
+    "documentsPrivacy": "Private document links expire after 90 seconds. Each access is recorded.",
+    "customerId": "Customer ID",
+    "submittedBy": "Submitted by customer",
+    "unknownCustomer": "Customer name unavailable",
+    "submittedAt": "Submitted date and time",
+    "bangkokTime": "Thailand time (Asia/Bangkok)",
+    "documentType": "Document",
+    "reviewedAt": "Reviewed date and time",
+    "reviewReason": "Review note",
+    "documentFile": "Private document file",
+    "privateLinkExpiry": "Private link expires after 90 seconds",
+    "documentsWaiting": "Waiting for review",
+    "noDocuments": "There are no identity documents to show.",
+    "openPrivateDocument": "Open private document",
+    "documentUnavailable": "Could not create a private link",
+    "verifyDocument": "Verify",
+    "rejectDocument": "Reject",
+    "documentRejectReason": "Reason required",
+    "customerDocuments": "Customer identity documents",
+    "customerType": "Customer type",
+    "customerDocumentsError": "Could not load this customer's private documents."
   },
   "staff": {
     "title": "Staff & admin management",
@@ -479,6 +516,7 @@
     "imageCounter": "{current} / {total}",
     "availability": "Availability calendar",
     "availabilityHelp": "Shows only which days are free or unavailable. No customer details are shown.",
+    "maintenancePeriods": "Maintenance dates",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
     "legend": {
@@ -734,6 +772,7 @@
     "bell": "Notifications",
     "bellUnread": "Notifications, {count} unread",
     "types": {
+      "document_rejected": {"title":"Document needs a new upload","body":"A document was rejected. Open your profile to see the status and upload a replacement."},
       "booking_created": {
         "title": "Booking request received",
         "body": "Booking {number} is awaiting review."
@@ -1005,7 +1044,29 @@
     "quick": "Shortcuts",
     "permissionsTitle": "Your permissions"
   },
-  "adminCalendar": {
+  "adminMaintenance": {
+    "title": "Maintenance schedule",
+    "subtitle": "Set the dates and times a car is unavailable for maintenance.",
+    "scheduleTitle": "Block a car for maintenance",
+    "scheduleHelp": "The car will be removed from availability for this whole time range. Overlapping bookings or maintenance are rejected.",
+    "car": "Car",
+    "chooseCar": "Choose a car",
+    "start": "Starts",
+    "end": "Ends",
+    "description": "Maintenance details",
+    "schedule": "Schedule maintenance",
+    "periodsTitle": "Upcoming and recent maintenance",
+    "empty": "No maintenance periods found.",
+    "saved": "Maintenance schedule updated.",
+    "loadError": "Could not load maintenance periods.",
+    "unknownCar": "Car unavailable",
+    "completeConfirm": "Mark this maintenance as completed and make the car available again?",
+    "markInProgress": "Start maintenance",
+    "markCompleted": "Mark completed",
+    "cancelConfirm": "Cancel this maintenance period and release the dates?",
+    "cancel": "Cancel maintenance",
+    "status": { "scheduled": "Scheduled", "in_progress": "In progress", "completed": "Completed", "cancelled": "Cancelled" }
+  },  "adminCalendar": {
     "title": "Fleet calendar",
     "subtitle": "Every car in one place. Click an item for details or to move it.",
     "view": {

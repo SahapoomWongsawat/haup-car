@@ -18,7 +18,9 @@ export default async function AdminLayout({ children, params }: { children: Reac
     { href: '/admin/dashboard', label: t('dashboard'), show: true },
     { href: '/admin/bookings', label: t('bookings'), show: access.permissions.includes('booking.view') },
     { href: '/admin/calendar', label: t('calendar'), show: access.permissions.includes('calendar.view') },
+    { href: '/admin/maintenance', label: t(access.permissions.includes('maintenance.manage') ? 'maintenance.manage' : 'maintenance.view'), show: access.permissions.includes('maintenance.view') },
     { href: '/admin/customers', label: t('customers'), show: access.permissions.includes('customer.view') },
+    { href: '/admin/documents', label: t('documents'), show: access.permissions.includes('document.review') },
     { href: '/admin/cars', label: t('cars'), show: access.permissions.includes('car.view') },
     { href: '/admin/staff', label: t('staff'), show: access.permissions.includes('staff.manage') },
   ].filter((n) => n.show);

@@ -4,6 +4,7 @@ import { Link } from '@/i18n/navigation';
 import { buildMonth, monthKey, shiftMonth, type Block, type DayStatus } from '@/lib/calendar';
 import { asLocale, intlTag } from '@/lib/car-format';
 import { nowMs } from '@/lib/utils/now';
+import { formatDateTime } from '@/lib/utils/datetime';
 
 const COLORS: Record<DayStatus, string> = {
   available: 'color-mix(in srgb, var(--color-success) 22%, white)',
@@ -19,6 +20,7 @@ export async function AvailabilityCalendar({ locale, ym, blocks, basePath, query
   const t = await getTranslations({ locale, namespace: 'car' });
   const tag = intlTag(asLocale(locale));
   const { leadingBlanks, cells } = buildMonth(ym, blocks, nowMs());
+  const maintenancePeriods = [...new Map(blocks.filter((block) => block.kind === 'maintenance').map((block) => [`${new Date(block.start).toISOString()}|${new Date(block.end).toISOString()}`, block])).values()];
   const title = new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(ym.year, ym.month - 1, 1)));
   const weekdays = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(tag, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 10, 1 + i)))); // 1 Nov 2026 = Sunday
   const prev = shiftMonth(ym, -1); const next = shiftMonth(ym, 1);
@@ -51,6 +53,10 @@ export async function AvailabilityCalendar({ locale, ym, blocks, basePath, query
       <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-ink/70">
         {legend.map((l) => <li key={l.status} className="flex items-center gap-1.5"><span className="size-3.5 rounded" style={{ background: l.swatch }} />{t(`legend.${l.status}`)}</li>)}
       </ul>
+      {maintenancePeriods.length > 0 ? <section className="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-4">
+        <h4 className="text-sm font-bold text-brand-navy">{t('maintenancePeriods')}</h4>
+        <ul className="mt-2 space-y-1.5 text-sm text-ink">{maintenancePeriods.map((block) => <li key={`${block.start}-${block.end}`} className="flex flex-wrap justify-between gap-x-3"><span>{t('legend.maintenance')}</span><span className="font-semibold">{formatDateTime(block.start)} → {formatDateTime(block.end)}</span></li>)}</ul>
+      </section> : null}
       <p className="mt-3 text-xs text-ink/60">{t('availabilityHelp')}</p>
     </div>
   );

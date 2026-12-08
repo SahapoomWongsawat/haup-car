@@ -36,7 +36,7 @@ export async function QuotePanel({ locale, carId, state, quote, loadFailed, sign
       {bookingError ? (
         <Banner kind="error">
           {te(bookingError)}
-          {bookingError === 'PROFILE_INCOMPLETE' ? <> <Link href="/profile" className="font-semibold underline">{tb('goToProfile')}</Link></> : null}
+          {bookingError === 'PROFILE_INCOMPLETE' || bookingError === 'DOCUMENTS_INCOMPLETE' ? <> <Link href="/profile" className="font-semibold underline">{tb('goToProfile')}</Link></> : null}
         </Banner>
       ) : null}
       {state.error ? <Banner kind="error">{ts('invalidPeriod')}</Banner> : null}

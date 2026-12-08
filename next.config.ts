@@ -14,6 +14,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  experimental: {
+    serverActions: {
+      // A 5 MB document plus multipart/form-data framing needs a little headroom.
+      bodySizeLimit: '6mb',
+    },
+  },
   images: {
     // Supabase Storage host is derived from env so no domain is hardcoded in source.
     remotePatterns: process.env.NEXT_PUBLIC_SUPABASE_URL
