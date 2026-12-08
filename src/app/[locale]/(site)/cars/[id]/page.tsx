@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { LiveRefresh } from '@/components/live/live-refresh';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
@@ -64,6 +65,7 @@ export default async function CarDetailPage({ params, searchParams }: P) {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <LiveRefresh name={`car-${id}`} pollMs={30000} />
       <Link href={{ pathname: '/cars', query }} className="text-sm text-brand-secondary hover:underline">← {(await getTranslations('nav'))('cars')}</Link>
       <div className="mt-4 grid gap-8 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-6">

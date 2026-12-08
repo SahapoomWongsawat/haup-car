@@ -1,10 +1,10 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Header } from '@/components/layout/header';
-import { Link } from '@/i18n/navigation';
 import { getAccess } from '@/lib/auth/access';
 import { requireUser } from '@/lib/auth/session';
-import { AdminChatWidget } from '@/components/chat/admin-chat-widget';
+import { AdminNav } from '@/components/admin/admin-nav';
+import { LiveRefresh } from '@/components/live/live-refresh';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,21 +30,17 @@ export default async function AdminLayout({ children, params }: { children: Reac
   ].filter((n) => n.show);
   return (
     <>
+      <LiveRefresh name="admin" tables={[{ table: 'bookings' }, { table: 'payments' }, { table: 'customer_documents' }, { table: 'maintenance_periods' }, { table: 'cars' }, { table: 'notifications', filter: `user_id=eq.${access.user?.id}` }]} />
       <div className="print:hidden"><Header locale={locale} /></div>
       <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 md:flex-row">
         <aside className="md:w-56 md:shrink-0 print:hidden">
           <div className="rounded-card border border-brand-primary/10 bg-surface p-2 shadow-soft md:sticky md:top-24">
             <p className="px-3 pb-2 pt-2 text-xs font-semibold text-ink/50">{t('title')}</p>
-            <nav className="flex gap-1 overflow-x-auto md:flex-col">
-            {nav.map((n) => (
-              <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium text-brand-primary transition-colors hover:bg-brand-light">{n.label}</Link>
-            ))}
-            </nav>
+            <AdminNav items={nav.map(({ href, label }) => ({ href, label }))} />
           </div>
         </aside>
         <div className="min-w-0 flex-1">{children}</div>
       </div>
-      {access.permissions.includes('chat.manage') && access.user ? <AdminChatWidget locale={locale} currentUserId={access.user.id} /> : null}
     </>
   );
 }

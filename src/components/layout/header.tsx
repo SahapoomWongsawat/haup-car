@@ -4,6 +4,7 @@ import { LocaleSwitcher } from './locale-switcher';
 import { DesktopNav, MobileNav, type NavItem } from './nav-links';
 import { NotificationBell } from './notification-bell';
 import { MobileAuthLinks, UserMenu } from './user-menu';
+import { HeaderMenuProvider } from './header-menu-context';
 
 const NAV = [
   { href: '/', key: 'home' }, { href: '/cars', key: 'cars' }, { href: '/about', key: 'about' },
@@ -18,6 +19,7 @@ export async function Header({ locale }: { locale: string }) {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-[4.5rem] sm:px-6">
         <Logo />
         <DesktopNav items={items} label={t('mainMenu')} />
+        <HeaderMenuProvider>
         <div className="flex items-center gap-2 sm:gap-3">
           <LocaleSwitcher />
           <NotificationBell locale={locale} />
@@ -26,6 +28,7 @@ export async function Header({ locale }: { locale: string }) {
             <MobileAuthLinks locale={locale} />
           </MobileNav>
         </div>
+        </HeaderMenuProvider>
       </div>
     </header>
   );

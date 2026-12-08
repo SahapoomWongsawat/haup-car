@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
+import { useHeaderMenu } from './header-menu-context';
 
 export type NavItem = { href: string; label: string };
 
@@ -34,16 +35,17 @@ export function DesktopNav({ items, label }: { items: NavItem[]; label: string }
 /** Mobile drawer: closes on navigation, Escape, and locks background scroll. */
 export function MobileNav({ items, label, menuLabel, closeLabel, children }: { items: NavItem[]; label: string; menuLabel: string; closeLabel: string; children?: ReactNode }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const { activeMenu, toggleMenu, closeMenu } = useHeaderMenu();
+  const open = activeMenu === 'mobile-nav';
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
     setLastPath(pathname);
-    setOpen(false);
+    closeMenu();
   }
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeMenu();
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -51,13 +53,13 @@ export function MobileNav({ items, label, menuLabel, closeLabel, children }: { i
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [open]);
+  }, [open, closeMenu]);
 
   return (
     <div className="lg:hidden">
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => toggleMenu('mobile-nav')}
         aria-expanded={open}
         aria-controls="mobile-nav"
         aria-label={open ? closeLabel : menuLabel}
@@ -67,7 +69,7 @@ export function MobileNav({ items, label, menuLabel, closeLabel, children }: { i
       </button>
       <div
         className={`fixed inset-0 z-40 bg-brand-navy/50 backdrop-blur-sm transition-opacity duration-300 ${open ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
-        onClick={() => setOpen(false)}
+        onClick={closeMenu}
         aria-hidden
       />
       <nav
@@ -82,6 +84,7 @@ export function MobileNav({ items, label, menuLabel, closeLabel, children }: { i
             <Link
               key={n.href}
               href={n.href}
+              onClick={closeMenu}
               aria-current={active ? 'page' : undefined}
               style={{ transitionDelay: open ? `${80 + i * 45}ms` : '0ms' }}
               className={`rounded-xl px-4 py-3.5 text-base font-semibold transition-all duration-300 ${open ? 'translate-x-0 opacity-100' : 'translate-x-6 opacity-0'} ${active ? 'bg-brand-light text-brand-secondary' : 'text-brand-primary hover:bg-canvas'}`}

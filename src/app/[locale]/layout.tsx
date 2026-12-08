@@ -5,6 +5,8 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import '../globals.css';
+import { getAccess } from '@/lib/auth/access';
+import { AdminChatWidget } from '@/components/chat/admin-chat-widget';
 
 // Self-hosted Noto Sans Thai (OFL licence): no runtime/build dependency on Google Fonts.
 const notoThai = localFont({
@@ -37,10 +39,14 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  const access = await getAccess();
   return (
     <html lang={locale} className={notoThai.variable}>
       <body className="min-h-dvh antialiased">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          {access.permissions.includes('chat.manage') && access.user ? <AdminChatWidget locale={locale} currentUserId={access.user.id} /> : null}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

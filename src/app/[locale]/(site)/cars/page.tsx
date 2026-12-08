@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { LiveRefresh } from '@/components/live/live-refresh';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { SearchX } from 'lucide-react';
 import { CarCard } from '@/components/cars/car-card';
@@ -54,6 +55,7 @@ export default async function CarsPage({ params, searchParams }: { params: Promi
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <LiveRefresh name="cars-list" pollMs={30000} />
       <PageHeading title={t('title')} subtitle={t('subtitle')} />
       <div className="space-y-6">
         <SearchForm locale={locale} state={state} categories={cats.value} />

@@ -804,6 +804,7 @@
     "emptyUnread": "No unread notifications.",
     "bell": "Notifications",
     "bellUnread": "Notifications, {count} unread",
+    "viewAll": "View all notifications",
     "types": {
       "document_rejected": {"title":"Document needs a new upload","body":"A document was rejected. Open your profile to see the status and upload a replacement."},
       "booking_created": {

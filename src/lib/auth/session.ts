@@ -1,15 +1,12 @@
 import 'server-only';
 import { redirect } from '@/i18n/navigation';
 import { notFound } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
-import { getAccess } from '@/lib/auth/access';
+import { getAccess, getAuthUser } from '@/lib/auth/access';
 import type { Permission } from '@/lib/permissions/keys';
 
 /** Validates the JWT with Supabase Auth (getUser), never trusts the cookie payload alone. */
 export async function getCurrentUser() {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  return error ? null : data.user;
+  return getAuthUser();
 }
 
 export async function requireUser(locale: string, nextPath?: string) {
