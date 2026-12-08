@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { ArrowLeft, CarFront, CircleDot, Printer, ReceiptText, UserRound } from 'lucide-react';
 import { approveBookingAction, cancelBookingAsStaffAction, completeBookingAction, rejectBookingAction, updateBookingAction } from '@/actions/admin-booking.actions';
+import { amendPaymentAction, recordRefundAction, recordStaffPaymentAction, reviewPaymentAction } from '@/actions/admin-payment.actions';
 import { ConfirmSubmitButton } from '@/components/admin/confirm-submit-button';
 import { BookingStatusBadge, PaymentStatusBadge } from '@/components/admin/status-badges';
 import { Banner, inputClass, SelectField } from '@/components/forms/field';
@@ -24,7 +25,7 @@ import { listAdminCars } from '@/services/admin-car.service';
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ locale: string; id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const OK_KEYS = ['approved', 'rejected', 'cancelled', 'completed', 'updated'] as const;
+const OK_KEYS = ['approved', 'rejected', 'cancelled', 'completed', 'updated', 'payment_recorded', 'refund_recorded', 'payment_reviewed', 'payment_amended'] as const;
 
 export default async function AdminBookingDetailPage({ params, searchParams }: Props) {
   const { locale, id } = await params;
@@ -39,7 +40,7 @@ export default async function AdminBookingDetailPage({ params, searchParams }: P
   if (!res.value) notFound();
   const { booking: b, customer, car, approved_by_name, timeline, payments } = res.value;
 
-  const [t, ts, te] = await Promise.all([getTranslations({ locale, namespace: 'adminBookings' }), getTranslations({ locale, namespace: 'status' }), getTranslations({ locale, namespace: 'errors' })]);
+  const [t, ts, te, paymentT] = await Promise.all([getTranslations({ locale, namespace: 'adminBookings' }), getTranslations({ locale, namespace: 'status' }), getTranslations({ locale, namespace: 'errors' }), getTranslations({ locale, namespace: 'myBookings' })]);
   const cars = access.permissions.includes('booking.edit') ? (await settle(listAdminCars(), [])).value : [];
   const l = asLocale(locale);
   const can = availableBookingActions({ status: b.status, pickupAt: b.pickup_at }, access.permissions, nowMs());
@@ -51,6 +52,11 @@ export default async function AdminBookingDetailPage({ params, searchParams }: P
   const fieldLabel = 'mb-1 block text-xs font-semibold text-ink/70';
   const customerName = `${customer.first_name} ${customer.last_name}`.trim() || '—';
   const tr = t as unknown as (key: string, values?: Record<string, string | number>) => string;
+  const paymentText = paymentT as unknown as (key: string) => string;
+  const canRecordPayment = access.permissions.includes('payment.record') && !['rejected', 'cancelled'].includes(b.status);
+  const canRefund = access.permissions.includes('payment.refund');
+  const canReviewPayment = access.permissions.includes('payment.review');
+  const paymentDateDefault = utcToBangkokLocalInput(new Date(nowMs()).toISOString());
 
   return (
     <div className="min-w-0 space-y-5">
@@ -111,11 +117,39 @@ export default async function AdminBookingDetailPage({ params, searchParams }: P
           <ul className="mt-4 divide-y divide-brand-primary/10 rounded-lg border border-brand-primary/10 text-sm">
             {payments.map((p) => (
               <li key={p.id} className="flex flex-wrap justify-between gap-2 p-3">
-                <div><p className="font-medium">{p.kind === 'refund' ? '−' : ''}{formatTHB(p.amount, l)} · {p.method}</p><p className="text-xs text-ink/55">{formatDateTime(p.paid_at)} · {p.review}</p>{p.note ? <p className="text-xs text-ink/70">{t('paymentNote', { note: p.note })}</p> : null}</div>
+                <div><p className="font-medium">{paymentText(`kind.${p.kind}`)} · {formatTHB(p.amount, l)} · {paymentText(`method.${p.method}`)}</p><p className="text-xs text-ink/55">{formatDateTime(p.paid_at)} · {paymentText(`review.${p.review}`)}</p>{p.note ? <p className="text-xs text-ink/70">{t('paymentNote', { note: p.note })}</p> : null}
+                  {p.slip_url ? <a href={p.slip_url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs font-semibold text-brand-secondary underline">{t('viewPaymentSlip')}</a> : p.slip_path ? <p className="mt-1 text-xs text-danger">{t('paymentSlipUnavailable')}</p> : null}
+                  {p.review === 'pending' && (p.kind === 'refund' ? canRefund : canReviewPayment) ? <div className="mt-3 flex flex-wrap gap-2">
+                    <form action={reviewPaymentAction}><input type="hidden" name="locale" value={locale} /><input type="hidden" name="bookingId" value={b.id} /><input type="hidden" name="paymentId" value={p.id} /><input type="hidden" name="kind" value={p.kind} /><input type="hidden" name="decision" value="approve" /><ConfirmSubmitButton confirmMessage={t('confirmPayment')}>{t('confirmPayment')}</ConfirmSubmitButton></form>
+                    <form action={reviewPaymentAction} className="flex flex-wrap gap-2"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="bookingId" value={b.id} /><input type="hidden" name="paymentId" value={p.id} /><input type="hidden" name="kind" value={p.kind} /><input type="hidden" name="decision" value="reject" /><input name="note" required maxLength={500} placeholder={t('paymentRejectReason')} className="h-10 rounded-lg border border-brand-primary/15 px-3 text-sm" /><ConfirmSubmitButton variant="danger" confirmMessage={t('rejectPaymentConfirm')}>{t('rejectPayment')}</ConfirmSubmitButton></form>
+                  </div> : null}
+                  {canReviewPayment && p.review !== 'rejected' ? <details className="mt-3"><summary className="cursor-pointer text-xs font-semibold text-brand-secondary">{t('amendPayment')}</summary><form action={amendPaymentAction} className="mt-2 flex flex-wrap gap-2"><input type="hidden" name="locale" value={locale} /><input type="hidden" name="bookingId" value={b.id} /><input type="hidden" name="paymentId" value={p.id} /><input name="amount" required inputMode="decimal" defaultValue={Number(p.amount).toFixed(2)} aria-label={t('amount')} className="h-10 w-36 rounded-lg border border-brand-primary/15 px-3 text-sm" /><input name="reason" required maxLength={500} placeholder={t('amendReason')} className="h-10 min-w-48 flex-1 rounded-lg border border-brand-primary/15 px-3 text-sm" /><ConfirmSubmitButton confirmMessage={t('amendConfirm')}>{t('savePaymentChange')}</ConfirmSubmitButton></form></details> : null}
+                </div>
               </li>
             ))}
           </ul>
         )}
+        {canRecordPayment ? <details className="mt-4 border-t border-brand-primary/10 pt-3"><summary className="cursor-pointer font-semibold text-brand-secondary">{t('recordPayment')}</summary>
+          <form action={recordStaffPaymentAction} className="mt-3 grid gap-3 sm:grid-cols-2">
+            <input type="hidden" name="locale" value={locale} /><input type="hidden" name="bookingId" value={b.id} />
+            <p className="text-sm text-ink/70 sm:col-span-2">{t('recordPaymentHelp')}</p>
+            <div><label htmlFor="record-amount" className={fieldLabel}>{t('amount')}</label><input id="record-amount" name="amount" type="text" required inputMode="decimal" placeholder={t('amountExample')} defaultValue={money?.balance.toFixed(2)} className={inputClass} /></div>
+            <div><label htmlFor="record-method" className={fieldLabel}>{t('methodLabel')}</label><SelectField id="record-method" name="method" defaultValue="bank_transfer">{(['cash', 'bank_transfer', 'promptpay', 'other'] as const).map((method) => <option key={method} value={method}>{paymentText(`method.${method}`)}</option>)}</SelectField></div>
+            <div><label htmlFor="record-date" className={fieldLabel}>{t('paidAt')}</label><input id="record-date" name="paidAt" type="datetime-local" required defaultValue={paymentDateDefault} className={inputClass} /></div>
+            <div><label htmlFor="record-note" className={fieldLabel}>{t('paymentNoteLabel')}</label><input id="record-note" name="note" maxLength={500} className={inputClass} /></div>
+            <div className="sm:col-span-2"><ConfirmSubmitButton confirmMessage={t('recordPaymentConfirm')}>{t('savePayment')}</ConfirmSubmitButton></div>
+          </form>
+        </details> : null}
+        {canRefund ? <details className="mt-4 border-t border-brand-primary/10 pt-3"><summary className="cursor-pointer font-semibold text-brand-secondary">{t('recordRefund')}</summary>
+          <form action={recordRefundAction} className="mt-3 grid gap-3 sm:grid-cols-2">
+            <input type="hidden" name="locale" value={locale} /><input type="hidden" name="bookingId" value={b.id} />
+            <div><label htmlFor="refund-amount" className={fieldLabel}>{t('amount')}</label><input id="refund-amount" name="amount" required inputMode="decimal" className={inputClass} /></div>
+            <div><label htmlFor="refund-method" className={fieldLabel}>{t('methodLabel')}</label><SelectField id="refund-method" name="method" defaultValue="bank_transfer">{(['cash', 'bank_transfer', 'promptpay', 'other'] as const).map((method) => <option key={method} value={method}>{paymentText(`method.${method}`)}</option>)}</SelectField></div>
+            <div><label htmlFor="refund-date" className={fieldLabel}>{t('paidAt')}</label><input id="refund-date" name="paidAt" type="datetime-local" required defaultValue={paymentDateDefault} className={inputClass} /></div>
+            <div><label htmlFor="refund-note" className={fieldLabel}>{t('paymentNoteLabel')}</label><input id="refund-note" name="note" required maxLength={500} className={inputClass} /></div>
+            <div className="sm:col-span-2"><ConfirmSubmitButton confirmMessage={t('recordRefundConfirm')}>{t('submitRefund')}</ConfirmSubmitButton></div>
+          </form>
+        </details> : null}
         <div className="mt-4 border-t border-brand-primary/10 pt-3"><p className={label}>{t('internalNote')}</p><p className="mt-1 whitespace-pre-line text-sm">{b.admin_note || t('noNote')}</p></div>
       </section>
 

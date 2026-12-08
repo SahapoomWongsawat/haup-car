@@ -13,7 +13,7 @@ Next.js 16 (App Router) · TypeScript strict · Tailwind 4 · next-intl (TH/EN) 
 | 6 Booking system (booking review + create, conflict prevention, confirmation) | Done — DB rules tested on real PostgreSQL 16 incl. 12-session race; UI unit/build/smoke tested; **signed-in browser flow not yet exercised against a live Supabase project** (see Phase 6 notes) |
 | 7 Customer dashboard (My Bookings, Booking Detail + self-cancel, Notifications + unread bell, profile already from Phase 3) | Done — DB rules tested on real PostgreSQL 16, unit/build tested, signed-in pages smoke-tested against a fake backend; **not yet exercised against a live Supabase project / real browser** (see Phase 7 notes) |
 | 8 Admin back office: Dashboard, Booking management (+approve/reject/cancel/edit/complete, print receipt, CSV), Customers, Calendar (+move booking) | Done — SQL rules tested on real PostgreSQL 16, unit/build tested, pages + forms smoke-tested against a fake backend; **not yet exercised against a live Supabase project / real browser** (see Phase 8 notes) |
-| 9 Payment recording/review/refund UI | Not started |
+| 9 Payment recording/review/refund UI | Implemented — customer slip upload, admin review, staff payment records, audited amendments and refunds; live workflow check pending |
 | 10 Maintenance UI, email delivery, audit/reporting | Partial — maintenance scheduling UI added; email delivery and reporting remain |
 | 11 Live Chat (Realtime, assignment, append-only evidence, staff attribution) | Not started |
 | 12 Full unit/integration/E2E and security verification | Partial — unit/DB/smoke suites exist; Playwright E2E and live-service flows remain |
@@ -122,7 +122,7 @@ buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup ·
 ## Limitations added in Phase 7
 
 - Not yet run against a real Supabase project or a real browser (same caveat as Phases 3-6). Do one manual pass: register -> verify -> book -> My bookings -> cancel.
-- Customers cannot upload a payment slip yet (the `submit_payment_slip` RPC and private bucket exist; the UI is Phase 9). They see payments recorded by the team.
+- Customers can submit a private payment slip from booking details; the amount remains pending until staff review it.
 - No car photo on the booking cards yet. No realtime push: the bell updates on navigation/refresh.
 - In English, amounts print as `THB 2,800.00` (existing `formatTHB` behaviour), in Thai as `฿2,800.00`.
 - Customer-visible history shows the `reason` stored with each status change; staff should avoid putting internal remarks into approve/cancel reasons (use the internal admin note instead).
@@ -142,10 +142,17 @@ buffer 120 min · deposit 30 % · customer self-cancel ≥ 24 h before pickup ·
 ## Limitations added in Phase 8
 
 - Not yet run against a real Supabase project or browser. Do one manual pass as admin: approve -> edit into a clashing slot (should be refused) -> cancel -> export CSV in Excel.
-- Payment recording/review/refund screens are still Phase 9; the booking page only shows recorded payments. Maintenance scheduling is now available at `/{locale}/admin/maintenance` to staff with `maintenance.manage`; it blocks booking dates in the existing database availability rules and the public car calendar lists the maintenance date/time range. Email delivery and reporting remain for Phase 10.
+- Maintenance scheduling is available at `/{locale}/admin/maintenance` to staff with `maintenance.manage`; it blocks booking dates in the existing database availability rules and the public car calendar lists the maintenance date/time range. Email delivery and reporting remain for Phase 10.
 - Staff cannot clear an internal note from the edit form (the SQL keeps the old value when the new one is empty).
 - Dashboard charts are dependency-free SVG bars (no zoom/tooltip beyond the browser title). Calendar bars are links, not drag-and-drop.
 - Customers' `email` is shown to anyone with `booking.view`/`customer.view` (needed to contact them); restrict by removing those permissions per user if needed.
+
+## Phase 9: Payment workflow
+
+- Customers submit a payment method, amount, local payment date/time, optional note, and a JPEG/PNG/PDF slip (max 5 MB) from their booking detail. The file is stored in the private `payment-slips` bucket; the payment stays pending until staff review it. A second slip is hidden while a payment is pending review.
+- Staff with `payment.view` can open a short-lived private slip link on the booking detail. Staff with `payment.review` can approve/reject submitted payments and amend a non-rejected amount with a reason. Refunds are recorded as pending and require review before they affect the customer's balance.
+- Staff with `payment.record` can record received payments directly; `payment.refund` controls refund creation/review. Database RPCs remain responsible for permissions, overpayment/refund limits, status recomputation, notifications, and immutable payment history/audit.
+- No new migration is needed; this UI uses the existing payment RPCs and `payment-slips` bucket. `npm run typecheck` and translation JSON parsing pass. A signed-in browser pass with real Supabase Storage/RPC still needs verification.
 
 ## Added work: customer identity documents (implementation complete; deployment verification pending)
 

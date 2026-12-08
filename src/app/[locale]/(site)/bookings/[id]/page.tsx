@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { ArrowLeft, CarFront, CircleDot, ReceiptText } from 'lucide-react';
 import { cancelBookingAction } from '@/actions/customer.actions';
 import { ConfirmSubmitButton } from '@/components/admin/confirm-submit-button';
+import { PaymentSubmitDialog } from '@/components/customer/payment-submit-dialog';
 import { Banner, inputClass } from '@/components/forms/field';
 import { LoadError } from '@/components/layout/notice';
 import { buttonVariants } from '@/components/ui/button';
@@ -14,6 +15,7 @@ import { customerCancelEligibility, STATUS_STYLE, summarizePayments } from '@/li
 import { asLocale } from '@/lib/car-format';
 import { APP_ERROR_CODES, type AppErrorCode } from '@/lib/errors';
 import { formatDateTime, formatTHB } from '@/lib/utils/datetime';
+import { utcToBangkokLocalInput } from '@/lib/admin-bookings';
 import { nowMs } from '@/lib/utils/now';
 import { settle } from '@/lib/utils/safe';
 import { getMyBookingDetail } from '@/services/customer-booking.service';
@@ -56,6 +58,7 @@ export default async function BookingDetailPage({ params, searchParams }: Props)
       <Link href="/bookings" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-secondary hover:underline"><ArrowLeft className="size-4" aria-hidden />{t('backToList')}</Link>
 
       {one(sp.notice) === 'cancelled' ? <Banner kind="success">{t('noticeCancelled')}</Banner> : null}
+      {one(sp.notice) === 'payment_submitted' ? <Banner kind="success">{t('paymentSubmitted')}</Banner> : null}
       {isErrorCode(errorCode) ? <Banner kind="error">{te(errorCode)}</Banner> : null}
 
       <header className="rounded-card bg-brand-navy p-6 text-white shadow-soft sm:p-8">
@@ -109,6 +112,7 @@ export default async function BookingDetailPage({ params, searchParams }: Props)
                   <p className="font-medium">{t(`kind.${p.kind}` as never)} · {t(`method.${p.method}` as never)}</p>
                   <p className="text-xs text-ink/55">{formatDateTime(p.paid_at)}</p>
                   {p.note ? <p className="mt-1 text-xs text-ink/70">{t('staffNote', { note: p.note })}</p> : null}
+                  {p.slip_url ? <a href={p.slip_url} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs font-semibold text-brand-secondary underline">{t('viewSlip')}</a> : null}
                 </div>
                 <div className="text-right">
                   <p className="font-semibold">{p.kind === 'refund' ? '−' : ''}{formatTHB(p.amount, l)}</p>
@@ -119,6 +123,11 @@ export default async function BookingDetailPage({ params, searchParams }: Props)
           </ul>
         )}
         <p className="mt-3 text-xs text-ink/60">{t('paymentNote')}</p>
+        {['pending', 'approved'].includes(b.status) && money.balance > 0 && !payments.some((p) => p.kind === 'payment' && p.review === 'pending') ? <div className="mt-5 border-t border-brand-primary/10 pt-4">
+          <h3 className="mb-1 font-semibold text-brand-primary">{t('submitSlipTitle')}</h3>
+          <p className="mb-3 text-sm text-ink/70">{t('submitSlipHelp')}</p>
+          <PaymentSubmitDialog bookingId={b.id} locale={locale} defaultAmount={(money.depositRemaining || money.balance).toFixed(2)} balance={formatTHB(money.balance, l)} depositRemaining={formatTHB(money.depositRemaining, l)} dateDefault={utcToBangkokLocalInput(new Date(nowMs()).toISOString())} />
+        </div> : null}
       </section>
 
       <section className={card} aria-labelledby="hist-h">

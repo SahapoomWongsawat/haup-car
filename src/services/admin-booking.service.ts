@@ -59,7 +59,7 @@ export async function getAdminBooking(id: string, opts: { withPayments: boolean 
     supabase.rpc('admin_booking_detail', { p_id: id }),
     supabase.rpc('admin_booking_timeline', { p_id: id }),
     opts.withPayments
-      ? supabase.from('payments').select('id,kind,amount,method,paid_at,review,note,submitted_by_customer').eq('booking_id', id).order('paid_at', { ascending: true })
+      ? supabase.from('payments').select('id,kind,amount,method,paid_at,review,note,submitted_by_customer,slip_path').eq('booking_id', id).order('paid_at', { ascending: true })
       : Promise.resolve({ data: null, error: null }),
   ]);
   if (detail.error) {
@@ -73,7 +73,10 @@ export async function getAdminBooking(id: string, opts: { withPayments: boolean 
   return {
     ...d,
     timeline: (timeline.data ?? []) as TimelineItem[],
-    payments: pay.data ? (pay.data as CustomerPayment[]).map((p) => ({ ...p, amount: num(p.amount) })) : null,
+    payments: pay.data ? await Promise.all((pay.data as CustomerPayment[]).map(async (p) => {
+      const { data } = p.slip_path ? await supabase.storage.from('payment-slips').createSignedUrl(p.slip_path, 90) : { data: null };
+      return { ...p, amount: num(p.amount), slip_url: data?.signedUrl ?? null };
+    })) : null,
   };
 }
 export type { StatusHistoryItem };

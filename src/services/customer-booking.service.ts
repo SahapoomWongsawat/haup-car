@@ -21,7 +21,7 @@ export type BookingDetail = BookingListItem & {
   approved_at: string | null; updated_at: string;
 };
 export type CustomerPayment = PaymentRow & {
-  id: string; method: string; paid_at: string; note: string | null; submitted_by_customer: boolean;
+  id: string; method: string; paid_at: string; note: string | null; submitted_by_customer: boolean; slip_path: string | null; slip_url: string | null;
 };
 export type StatusHistoryItem = { id: number; from_status: string | null; to_status: string; reason: string | null; created_at: string };
 
@@ -66,7 +66,7 @@ export async function getMyBookingDetail(userId: string, id: string) {
 
   const [cars, pay, hist, cancel] = await Promise.all([
     carNames([b.car_id]),
-    supabase.from('payments').select('id,kind,amount,method,paid_at,review,note,submitted_by_customer').eq('booking_id', id).order('paid_at', { ascending: true }),
+    supabase.from('payments').select('id,kind,amount,method,paid_at,review,note,submitted_by_customer,slip_path').eq('booking_id', id).order('paid_at', { ascending: true }),
     supabase.from('booking_status_history').select('id,from_status,to_status,reason,created_at').eq('booking_id', id).order('created_at', { ascending: true }).order('id', { ascending: true }),
     supabase.rpc('customer_cancel_hours'),
   ]);
@@ -84,7 +84,10 @@ export async function getMyBookingDetail(userId: string, id: string) {
   };
   return {
     booking: detail,
-    payments: (pay.data ?? []).map((p) => ({ ...p, amount: Number(p.amount) })) as CustomerPayment[],
+    payments: await Promise.all((pay.data ?? []).map(async (p) => {
+      const { data } = p.slip_path ? await supabase.storage.from('payment-slips').createSignedUrl(p.slip_path, 90) : { data: null };
+      return { ...p, amount: Number(p.amount), slip_url: data?.signedUrl ?? null };
+    })) as CustomerPayment[],
     history: (hist.data ?? []) as StatusHistoryItem[],
     cancelHours: Number(cancel.data ?? 24),
   };
